@@ -1,0 +1,242 @@
+name: Publish Core wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Package index. PyPI requires a verified TestPyPI release.
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: publish-core
+  cancel-in-progress: false
+
+env:
+  MANIFEST: releases/core-0.1.0/SHA256SUMS
+
+jobs:
+  validate:
+    name: Validate release wheels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Require the main branch
+        if: github.ref != 'refs/heads/main'
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the metadata checker
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/publish-requirements.txt
+      - name: Download the pinned wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: core-0.1.0
+        run: |
+          set -euo pipefail
+          script=.github/scripts/core_release.py
+          gh release view "$TAG" --json assets --jq '.assets[].name' \
+            | python -I "$script" --manifest "$MANIFEST" check-assets
+          python -I "$script" --manifest "$MANIFEST" names > "$RUNNER_TEMP/names"
+          mkdir "$RUNNER_TEMP/wheels"
+          while IFS= read -r name; do
+            gh release download "$TAG" --pattern "$name" --dir "$RUNNER_TEMP/wheels"
+          done < "$RUNNER_TEMP/names"
+      - name: Check hashes, tags, contents and metadata
+        run: python -I .github/scripts/core_release.py --manifest "$MANIFEST" validate "$RUNNER_TEMP/wheels"
+      - name: Check the metadata with twine
+        run: python -I -m twine check --strict "$RUNNER_TEMP"/wheels/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modeva-tfm-core
+          path: ${{ runner.temp }}/wheels/modeva_tfm_core-*.whl
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modeva-gbdt-core
+          path: ${{ runner.temp }}/wheels/modeva_gbdt_core-*.whl
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modeva-gms-core
+          path: ${{ runner.temp }}/wheels/modeva_gms_core-*.whl
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modeva-core
+          path: ${{ runner.temp }}/wheels/modeva_core-*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  testpypi-native:
+    name: TestPyPI native wheels
+    needs: validate
+    if: github.ref == 'refs/heads/main' && inputs.environment == 'testpypi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        package: [modeva-tfm-core, modeva-gbdt-core, modeva-gms-core]
+    environment: testpypi-${{ matrix.package }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.package }}
+          path: dist
+          digest-mismatch: error
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          skip-existing: true
+
+  testpypi-native-verify:
+    name: Verify TestPyPI native wheels
+    needs: testpypi-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/core_release.py --manifest "$MANIFEST" verify-index testpypi native
+
+  testpypi-umbrella:
+    name: TestPyPI umbrella wheel
+    needs: testpypi-native-verify
+    if: github.ref == 'refs/heads/main' && inputs.environment == 'testpypi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: testpypi-modeva-core
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: modeva-core
+          path: dist
+          digest-mismatch: error
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          skip-existing: true
+
+  testpypi-verify:
+    name: Verify TestPyPI release
+    needs: testpypi-umbrella
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/core_release.py --manifest "$MANIFEST" verify-index testpypi all
+
+  pypi-gate:
+    name: Require the verified TestPyPI release
+    needs: validate
+    if: github.ref == 'refs/heads/main' && inputs.environment == 'pypi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/core_release.py --manifest "$MANIFEST" verify-index testpypi all
+
+  pypi-native:
+    name: PyPI native wheels
+    needs: pypi-gate
+    if: github.ref == 'refs/heads/main' && inputs.environment == 'pypi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        package: [modeva-tfm-core, modeva-gbdt-core, modeva-gms-core]
+    environment: pypi-${{ matrix.package }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.package }}
+          path: dist
+          digest-mismatch: error
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          skip-existing: true
+
+  pypi-native-verify:
+    name: Verify PyPI native wheels
+    needs: pypi-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/core_release.py --manifest "$MANIFEST" verify-index pypi native
+
+  pypi-umbrella:
+    name: PyPI umbrella wheel
+    needs: pypi-native-verify
+    if: github.ref == 'refs/heads/main' && inputs.environment == 'pypi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: pypi-modeva-core
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: modeva-core
+          path: dist
+          digest-mismatch: error
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          skip-existing: true
+
+  pypi-verify:
+    name: Verify PyPI release
+    needs: pypi-umbrella
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/core_release.py --manifest "$MANIFEST" verify-index pypi all

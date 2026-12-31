@@ -44,3 +44,7 @@ GitHub Releases hosts the compiled packages. The repository contains documentati
 Core is available for internal use under the [PolyForm Internal Use License 1.0.0](LICENSE.md). The [package notices](NOTICE) identify the GMS components covered by the [Apache License 2.0](LICENSE-APACHE). For MoDeVa Pro and commercial licensing, contact KnowlytiX.
 
 Please use [GitHub Issues](https://github.com/knowlytix/modeva-core/issues) for installation problems. Include the package version, Python version, operating system and processor architecture. Use synthetic examples and omit credentials and private data.
+
+## Release maintainers
+
+The [publishing guide](docs/publishing.md) covers project registration, wheel checks and the release workflow. The PyPI release is in preparation.
