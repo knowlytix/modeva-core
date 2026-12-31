@@ -1,0 +1,26 @@
+modeva-gbdt-core
+Copyright 2026 Agus Sudjianto
+
+The Core edition of modeva-gbdt, compiled from the modeva-gbdt source and licensed by its author under the
+PolyForm Internal Use License 1.0.0. It depends on modeva-tfm-core, the Core edition of modeva-tfm.
+
+modeva-gms-core
+Copyright 2026 Knowlytix LLC
+
+The Core edition of modeva-gms, compiled from the modeva-gms source. The Pro edition is licensed under the
+Knowlytix EULA. This edition is licensed under the PolyForm Internal Use License 1.0.0
+(LICENSE-PolyForm-Internal-Use-1.0.0.md), with the exceptions below.
+
+Apache-2.0 exceptions. The following code came from other projects and remains under the Apache License,
+Version 2.0 (LICENSE-APACHE) in both editions:
+
+- modeva_gms/harness/graphdoe/factor_loader.py, adapted from DQEval;
+- modeva_gms/harness/testing/benchmark.py, whose context-extraction helpers are adapted from graphDOE;
+- the phi_p optimizer in modeva_gms/core/ontodisc/spacefilling.py, vendored from the graphdoe space-filling
+  code (the gradient phi_p design of Jin & Sudjianto).
+
+modeva-tfm-core
+Copyright 2026 Agus Sudjianto
+
+The Core edition of modeva-tfm, compiled from the modeva-tfm source and licensed by its author under the
+PolyForm Internal Use License 1.0.0.
