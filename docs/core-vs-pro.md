@@ -1,6 +1,6 @@
 # Core and Pro editions
 
-The table describes the limits in the [31 December Core build](../CHANGELOG.md). Core and Pro use the same Python import names. Keep the editions in separate environments.
+The table describes the limits in the [Core 0.1.0 build](../CHANGELOG.md). Core and Pro use the same Python import names. Keep the editions in separate environments.
 
 | Capability | Core | Pro |
 |---|---|---|

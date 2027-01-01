@@ -92,9 +92,16 @@ def load_manifest(path):
         require(key not in seen, f"duplicate manifest entry for {key}")
         seen.add(key)
         files[name] = digest
-    expected = EXPECTED | {(UMBRELLA, "py3", "any")}
+    native = EXPECTED
+    if Path(path).parent.name == "core-0.1.0-linux":
+        native = {key for key in EXPECTED if key[2] != "win_amd64"}
+    expected = native | {(UMBRELLA, "py3", "any")}
     require(seen == expected, f"manifest lacks {sorted(expected - seen)}")
     require(len(set(files.values())) == len(files), "manifest repeats a digest")
+    baseline = Path(path).parent.parent / "core-0.1.0-linux" / "SHA256SUMS"
+    if Path(path).parent.name == "core-0.1.0" and baseline.exists():
+        for name, digest in load_manifest(baseline).items():
+            require(files.get(name) == digest, f"{name} differs from the Linux release")
     return files
 
 

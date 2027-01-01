@@ -2,36 +2,34 @@
 
 ## Platform
 
-All three packages in this release use the wheel tag `cp312-cp312-linux_aarch64`. Check the interpreter, machine and C library before installation.
+The Linux release targets CPython 3.12 and 3.13 on ARM64 (`aarch64`) and x86-64 (`x86_64`). Use glibc 2.28 or later for the supported configuration. These wheels cannot be installed on Windows, macOS or musl Linux.
 
 ```bash
-python3.12 -c "import sys, platform; print(sys.implementation.name, sys.version, platform.system(), platform.machine())"
+python -c "import sys, platform; print(sys.implementation.name, sys.version, platform.system(), platform.machine())"
 getconf GNU_LIBC_VERSION
 ```
-
-The expected output includes `cpython`, Python 3.12, `Linux`, `aarch64` and glibc 2.38 or newer. The binaries were tested on glibc 2.39. This release has no wheels for x86-64, macOS, Windows or musl Linux.
 
 ## A new Python environment
 
 Core and Pro share Python import names. Use a separate environment for each edition. From the root of this repository, run the following commands.
 
 ```bash
-python3.12 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip check
 python examples/check_installation.py
 ```
 
-The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
+The requirements file selects the three matching Linux wheels and the umbrella package by Python version and architecture. Pip may ignore every entry on an unsupported platform. The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
 
 ## Local wheel files
 
-Download the three `.whl` assets from the [release](https://github.com/knowlytix/modeva-core/releases/tag/core-2026.12.31) into a new directory named `wheels` beside this repository's `requirements.txt`. Verify the checksums and install from that directory.
+Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following commands also work if you downloaded all 13 wheels.
 
 ```bash
-(cd wheels && sha256sum --check ../SHA256SUMS)
-python -m pip install wheels/*.whl
+(cd wheels && sha256sum --check --ignore-missing ../SHA256SUMS)
+python -m pip install --find-links=./wheels ./wheels/modeva_core-0.1.0-py3-none-any.whl
 python examples/check_installation.py
 ```
 
@@ -39,7 +37,7 @@ Pip may still download dependencies. For an offline installation, first populate
 
 ## Individual packages
 
-To install only TFM, use its wheel. For GBDT, install the TFM wheel alongside it. For GMS, use the GMS wheel. The installation check at the top of this guide expects all three.
+To install only TFM, use its wheel. For GBDT, install the TFM wheel alongside it. For GMS, use the GMS wheel. The installation check expects the umbrella package and all three native packages.
 
 | Distribution | Import | Optional extras |
 |---|---|---|
@@ -47,4 +45,4 @@ To install only TFM, use its wheel. For GBDT, install the TFM wheel alongside it
 | `modeva-gbdt-core` | `modeva_gbdt` | `xgboost`, `lightgbm`, `catboost`, `all` |
 | `modeva-gms-core` | `modeva_gms` | `z3`, `llm`, `compiler`, `viz`, `pdf`, `entities`, `kgcheck-rdf`, `kgcheck-owl` |
 
-For example, after installing the three packages, use `python -m pip install "modeva-gbdt-core[xgboost]==0.1.6"` to add the XGBoost backend. Provider packages, model weights and external services have their own availability and terms.
+For example, after installing the three packages, use `python -m pip install "modeva-gbdt-core[xgboost]==0.1.7"` to add the XGBoost backend. Provider packages, model weights and external services have their own availability and terms.

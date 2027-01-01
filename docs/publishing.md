@@ -1,6 +1,6 @@
 # Publishing MoDeVa Core
 
-The [publishing workflow](../.github/workflows/publish.yml) copies prebuilt wheels from the `core-0.1.0` GitHub release to TestPyPI and then to PyPI. It never builds a package or imports a wheel.
+The [publishing workflow](../.github/workflows/publish.yml) copies prebuilt wheels from a reviewed GitHub release to TestPyPI and then to PyPI. It never builds a package or imports a wheel.
 
 ## One-time setup
 
@@ -31,26 +31,41 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
    python -m build --wheel --outdir "$work/dist" "$work/src"
    ```
 
-2. Place the umbrella wheel and the 18 native wheels in one new directory outside the repository. Each native package needs CPython 3.12 and 3.13 wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64` and `win_amd64`.
+2. Select a release tag and place its wheels in one new directory outside the repository. Each native package needs CPython 3.12 and 3.13 wheels for every target.
+
+   | Tag | Targets | Total files including the umbrella |
+   |---|---|---|
+   | `core-0.1.0-linux` | Linux ARM64 and x86-64 | 13 |
+   | `core-0.1.0` | Linux ARM64, Linux x86-64 and Windows x86-64 | 19 |
+
+   When adding Windows, reuse every file from the Linux release. The validator checks each file against the earlier digest.
 3. Run these commands from the repository root with Python 3.12 or later, where `WHEELS` is the absolute path of that directory.
 
    ```bash
-   mkdir -p releases/core-0.1.0
-   (cd "$WHEELS" && sha256sum -- *.whl) > releases/core-0.1.0/SHA256SUMS
+   TAG=core-0.1.0-linux
+   mkdir -p "releases/$TAG"
+   (cd "$WHEELS" && sha256sum -- *.whl) > "releases/$TAG/SHA256SUMS"
    python -m pip install twine==7.0.0 packaging==26.4
-   python -I .github/scripts/core_release.py --manifest releases/core-0.1.0/SHA256SUMS validate "$WHEELS"
+   python -I .github/scripts/core_release.py --manifest "releases/$TAG/SHA256SUMS" validate "$WHEELS"
    python -I -m twine check --strict "$WHEELS"/*.whl
    ```
 
 4. Merge the manifest to `main`.
-5. Create the published GitHub release `core-0.1.0` with exactly those 19 wheels as assets. Any other uploaded asset stops the workflow.
+5. Create the GitHub release for the selected tag with exactly the wheels in its manifest. Any other uploaded asset stops the workflow.
 
 Metadata must pass the current index rules. `License-File` requires metadata version 2.4 or later, and the PolyForm license expression is `LicenseRef-PolyForm-Internal-Use-1.0.0`. The `Private :: Do Not Upload` classifier must be absent.
 
 ## Publish
 
-1. Run **Publish Core wheels** from `main` with `testpypi`. The three native packages are uploaded and verified before the umbrella.
-2. Test an installation from TestPyPI in a clean environment.
-3. Run the workflow again from `main` with `pypi`. Production starts after every TestPyPI file matches the manifest by name and SHA-256.
+1. Run [Publish Core wheels](https://github.com/knowlytix/modeva-core/actions/workflows/publish.yml) from `main` with the selected release and `validate`. Review the results, then repeat with `testpypi`. The three native packages are uploaded and verified before the umbrella.
+2. Test installation in a fresh environment with the runtime dependencies installed from the production index. Select the four distributions explicitly so pip fetches only the reviewed wheels from TestPyPI.
+
+   ```bash
+   python -m pip install --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ modeva-core==0.1.0 modeva-tfm-core==0.1.3 modeva-gbdt-core==0.1.7 modeva-gms-core==0.1.5
+   python -m pip check
+   python examples/check_installation.py
+   ```
+
+3. Run the workflow again from `main` with the same release and `pypi`. Production starts after every TestPyPI file matches the manifest by name and SHA-256.
 
 A failed run can be repeated with the same files. Existing files are skipped during upload, and the verification job then compares their hashes with the manifest. PyPI never accepts a replacement for an uploaded file name, so changed wheels need new versions, a new tag and matching updates to the workflow and validation script.

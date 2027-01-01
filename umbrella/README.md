@@ -14,7 +14,7 @@
 python -m pip install modeva-core==0.1.0
 ```
 
-Wheels are available for CPython 3.12 and 3.13 on Linux x86-64, Linux ARM64 and Windows x86-64. The Linux wheels need glibc 2.28 or later.
+Use CPython 3.12 or 3.13. For Linux x86-64 and ARM64, use glibc 2.28 or later. Check the [release files](https://github.com/knowlytix/modeva-core/releases) for the available platforms. A Windows x86-64 installation requires a matching `win_amd64` wheel for each package.
 
 Core and Pro share Python import names. Use a separate environment for each edition.
 
