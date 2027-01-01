@@ -31,6 +31,7 @@ UMBRELLA = "modeva-core"
 VERSIONS = {**NATIVE, UMBRELLA: "0.1.0"}
 UMBRELLA_FILE = "modeva_core-0.1.0-py3-none-any.whl"
 PYTHONS = ("cp312", "cp313")
+MACOS = "macosx_15_0_arm64"
 PLATFORMS = ("manylinux_2_28_x86_64", "manylinux_2_28_aarch64", "win_amd64")
 EXPECTED = {(n, p, t) for n in NATIVE for p in PYTHONS for t in PLATFORMS}
 
@@ -54,7 +55,7 @@ def require(condition, message):
 
 def platform_key(tag):
     """Map a platform tag, possibly compressed, to one of PLATFORMS."""
-    if tag == "win_amd64":
+    if tag in ("win_amd64", MACOS):
         return tag
     parts = tag.split(".")
     require(len(set(parts)) == len(parts), f"repeated platform tag in {tag}")
@@ -73,7 +74,7 @@ def parse_name(filename):
     """Return (project, python tag, platform key, raw platform tag)."""
     if filename == UMBRELLA_FILE:
         return UMBRELLA, "py3", "any", "any"
-    match = re.fullmatch(r"([a-z_]+)-([0-9.]+)-(?:1-)?(cp\d+)-(cp\d+)-([a-z0-9_.]+)\.whl", filename)
+    match = re.fullmatch(r"([a-z_]+)-([0-9.]+(?:\.post1)?)-(?:1-)?(cp\d+)-(cp\d+)-([a-z0-9_.]+)\.whl", filename)
     require(match, f"unexpected file name {filename!r}")
     project = match[1].replace("_", "-")
     require(project in NATIVE and match[1] == project.replace("-", "_"), f"unexpected project in {filename}")
@@ -96,10 +97,12 @@ def load_manifest(path):
         seen.add(key)
         files[name] = digest
     native = EXPECTED
+    if Path(path).parent.name == "core-0.1.0.post1":
+        native = native | {(n, p, MACOS) for n in NATIVE for p in PYTHONS}
     if Path(path).parent.name == "core-0.1.0-linux-r2":
         native = {key for key in EXPECTED if key[2] != "win_amd64"}
     expected = native | {(UMBRELLA, "py3", "any")}
-    require(seen == expected, f"manifest lacks {sorted(expected - seen)}")
+    require(seen == expected, f"manifest lacks {sorted(expected - seen)}, extra {sorted(seen - expected)}")
     require(len(set(files.values())) == len(files), "manifest repeats a digest")
     baseline = Path(path).parent.parent / "core-0.1.0-linux-r2" / "SHA256SUMS"
     if Path(path).parent.name == "core-0.1.0" and baseline.exists():
@@ -114,6 +117,10 @@ def check_binary(name, data, platform):
         offset = struct.unpack_from("<I", data, 60)[0]
         header = data[offset : offset + 6]
         require(header == b"PE\0\0" + struct.pack("<H", 0x8664), f"{name} is not an AMD64 PE file")
+    elif platform == MACOS:
+        require(len(data) >= 32, f"{name} is too short for a Mach-O header")
+        magic, cpu, _, kind = struct.unpack_from("<IIII", data)
+        require((magic, cpu, kind) == (0xFEEDFACF, 0x0100000C, 6), f"{name} is not an arm64 Mach-O dylib")
     else:
         machine = 62 if platform.endswith("x86_64") else 183
         header = data[:6] == b"\x7fELF\x02\x01" and len(data) >= 20
@@ -146,7 +153,11 @@ def check_metadata(raw, project, python, platform):
     require(meta.requires_python, "Requires-Python is missing")
     for minor in ("12", "13") if python == "py3" else (python[3:],):
         require(meta.requires_python.contains(f"3.{minor}.0"), f"Requires-Python excludes 3.{minor}")
-    if python == "cp313" and platform == "manylinux_2_28_x86_64":
+    if VERSIONS[project].endswith(".post1"):
+        require(not meta.requires_python.contains("3.13.5"), "3.13.5 is excluded on every platform")
+        require(meta.requires_python.contains("3.13.18"), "CPython 3.13.18 must remain supported")
+        require("## System requirements" in (meta.description or ""), "missing system requirements")
+    elif python == "cp313" and platform == "manylinux_2_28_x86_64":
         require(not meta.requires_python.contains("3.13.5"), "unsafe CPython 3.13.5 x86-64 wheel")
         require(meta.requires_python.contains("3.13.18"), "CPython 3.13.18 must remain supported")
     requirements = meta.requires_dist or []
@@ -204,6 +215,9 @@ def check_wheel(path, repo):
             if platform == "win_amd64":
                 extension = name == f"{module}.{python}-win_amd64.pyd"
                 library = re.fullmatch(rf"{stem}\.libs/[^/]+\.dll", name)
+            elif platform == MACOS:
+                extension = name == f"{module}.cpython-{python[2:]}-darwin.so"
+                library = False
             else:
                 arch = platform.removeprefix("manylinux_2_28_")
                 extension = name == f"{module}.cpython-{python[2:]}-{arch}-linux-gnu.so"
@@ -288,6 +302,7 @@ def verify_index(manifest, index, projects, attempts, delay):
 
 
 def main():
+    global NATIVE, VERSIONS, UMBRELLA_FILE
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--manifest", required=True)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -300,6 +315,10 @@ def main():
     index.add_argument("--attempts", type=int, default=20)
     index.add_argument("--delay", type=float, default=15)
     args = parser.parse_args()
+    if Path(args.manifest).parent.name == "core-0.1.0.post1":
+        NATIVE = {key: value + ".post1" for key, value in NATIVE.items()}
+        VERSIONS = {**NATIVE, UMBRELLA: "0.1.0.post1"}
+        UMBRELLA_FILE = "modeva_core-0.1.0.post1-py3-none-any.whl"
     try:
         manifest = load_manifest(args.manifest)
         if args.command == "names":

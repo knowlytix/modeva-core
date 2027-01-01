@@ -1,5 +1,9 @@
 # Release history
 
+## [core-0.1.0.post1](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1)
+
+Six new wheels support macOS 15 or later on Apple Silicon with native CPython 3.12 and 3.13. The four PyPI descriptions now list supported systems, dependencies and measured resource budgets. The new metadata matches the exclusion of CPython 3.13.5 already enforced by PyPI for the three native packages on every platform. All 18 Linux and Windows extensions are byte-for-byte identical to the original 0.1.0 release. Existing notebook version pins still select the original releases.
+
 ## [core-0.1.0](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0)
 
 Six Windows x64 wheels extend the release to CPython 3.12 and 3.13 on Windows. The twelve Linux wheels and the umbrella package are identical to Linux revision 2. The [requirements file](requirements.txt) selects the matching downloads and checks their [SHA-256 digests](releases/core-0.1.0/SHA256SUMS).

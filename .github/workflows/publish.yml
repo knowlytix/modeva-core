@@ -6,8 +6,8 @@ on:
       release:
         description: Choose the release with the reviewed wheel manifest.
         type: choice
-        options: [core-0.1.0-linux-r2, core-0.1.0]
-        default: core-0.1.0
+        options: [core-0.1.0-linux-r2, core-0.1.0, core-0.1.0.post1]
+        default: core-0.1.0.post1
         required: true
       environment:
         description: Package index. PyPI requires a verified TestPyPI release.
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MANIFEST: releases/${{ inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}/SHA256SUMS
+  MANIFEST: releases/${{ inputs.release == 'core-0.1.0.post1' && 'core-0.1.0.post1' || inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}/SHA256SUMS
 
 jobs:
   validate:
@@ -45,21 +45,20 @@ jobs:
       - name: Install the metadata checker
         run: |
           python -m pip install --require-hashes --only-binary :all: -r .github/publish-requirements.txt
+      - name: Check platform validation and historical release matrices
+        run: python -I .github/scripts/test_macos_release.py
       - name: Download the pinned wheels
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}
+          TAG: ${{ inputs.release == 'core-0.1.0.post1' && 'core-0.1.0.post1' || inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}
         run: |
           set -euo pipefail
           script=.github/scripts/core_release.py
           gh release view "$TAG" --json assets --jq '.assets[].name' \
             | python -I "$script" --manifest "$MANIFEST" check-assets
-          python -I "$script" --manifest "$MANIFEST" names > "$RUNNER_TEMP/names"
           mkdir "$RUNNER_TEMP/wheels"
-          while IFS= read -r name; do
-            gh release download "$TAG" --pattern "$name" --dir "$RUNNER_TEMP/wheels"
-          done < "$RUNNER_TEMP/names"
+          gh release download "$TAG" --pattern '*.whl' --dir "$RUNNER_TEMP/wheels"
       - name: Check hashes, tags, contents and metadata
         run: python -I .github/scripts/core_release.py --manifest "$MANIFEST" validate "$RUNNER_TEMP/wheels"
       - name: Check the metadata with twine

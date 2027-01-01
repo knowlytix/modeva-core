@@ -1,18 +1,18 @@
 # MoDeVa Core
 
-**Model Development and Validation** · [PyPI](https://pypi.org/project/modeva-core/) · [Download Linux and Windows wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
+**Model Development and Validation** · [PyPI](https://pypi.org/project/modeva-core/) · [Download macOS, Linux and Windows wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
 
 MoDeVa Core provides three compiled Python packages. Use GBDT to explain a tree model, TFM to evaluate decisions and monitor changes in a population, and GMS to trace the evidence behind an answer.
 
 | Package | Version | Example |
 |---|---|---|
-| [`modeva-gbdt-core`](docs/gbdt.md) | 0.1.7 | [Explain a score relative to selected observations](examples/gbdt/reference_contrast.py) |
-| [`modeva-tfm-core`](docs/tfm.md) | 0.1.3 | [Compare two policies on the same observations](examples/tfm/decisions.py) |
-| [`modeva-gms-core`](docs/gms.md) | 0.1.5 | [Distinguish missing evidence from missing citations](examples/gms/evidence.py) |
+| [`modeva-gbdt-core`](docs/gbdt.md) | 0.1.7.post1 | [Explain a score relative to selected observations](examples/gbdt/reference_contrast.py) |
+| [`modeva-tfm-core`](docs/tfm.md) | 0.1.3.post1 | [Compare two policies on the same observations](examples/tfm/decisions.py) |
+| [`modeva-gms-core`](docs/gms.md) | 0.1.5.post1 | [Distinguish missing evidence from missing citations](examples/gms/evidence.py) |
 
 ## Installation
 
-MoDeVa Core 0.1.0 supports **CPython 3.12 and 3.13 on Linux ARM64, Linux x86-64 and Windows x64**. Linux requires glibc 2.28 or later. On Linux x86-64, use Python 3.12 or 3.13.18. The Linux x86-64 wheels exclude Python 3.13.5 after a native import failure on that interpreter. See the [release notes](CHANGELOG.md) for the supported builds.
+Use **64-bit CPython 3.12 or 3.13**. Python **3.13.5 is excluded on every platform**. For a new environment we recommend Python 3.12. Wheels are available for macOS 15 or later on Apple Silicon, Windows x64 and Linux on x86-64 or ARM64. Linux requires glibc 2.28 or later. On a Mac, use native ARM64 Python. Intel Macs and Python running under Rosetta are unsupported. See the [system requirements](docs/installation.md#system-requirements) for memory, disk and GPU guidance.
 
 In a new virtual environment on a supported machine, install all three packages with one command.
 
@@ -20,14 +20,14 @@ In a new virtual environment on a supported machine, install all three packages 
 python -m pip install modeva-core
 ```
 
-To run the installation check and the examples, clone the repository in a new directory. The following commands use a Linux shell. See the [Windows PowerShell instructions](docs/installation.md#windows-powershell) for Windows.
+To run the installation check and the examples, clone the repository in a new directory. The following commands use a Linux or macOS shell. See the [Windows PowerShell instructions](docs/installation.md#windows-powershell) for Windows.
 
 ```bash
-git clone --branch core-0.1.0 --depth 1 https://github.com/knowlytix/modeva-core.git
+git clone --branch core-0.1.0.post1 --depth 1 https://github.com/knowlytix/modeva-core.git
 cd modeva-core
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install modeva-core==0.1.0
+python -m pip install modeva-core==0.1.0.post1
 python examples/check_installation.py
 ```
 

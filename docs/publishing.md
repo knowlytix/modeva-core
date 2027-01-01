@@ -39,14 +39,14 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
    |---|---|---|
    | `core-0.1.0-linux-r2` | Linux ARM64 and x86-64 | 13 |
    | `core-0.1.0` | Linux ARM64, Linux x86-64 and Windows x86-64 | 19 |
+   | `core-0.1.0.post1` | Linux ARM64, Linux x86-64, Windows x64 and macOS 15 ARM64 | 25 |
 
-   The CPython 3.13 Linux x86-64 wheels carry build number 1. For those three files, specify `Requires-Python: >=3.12,!=3.13.5,<3.14` and repack with `wheel pack --build-number 1`. Verify the compiled extensions match the audited binaries.
+   For the post-release, place the verified wheels from `core-0.1.0` and the six Apple Silicon builds listed in `releases/core-0.1.0.post1/macos-inputs.sha256` in `$ORIGINALS`. Run `python -I .github/scripts/requirements_post.py "$ORIGINALS" "$work/dist"` to apply the post-release metadata and descriptions. The script compares each native payload with its original. All distributions exclude Python 3.13.5. Set `WHEELS="$work/dist"` for the checks below.
 
-   When adding Windows, reuse every file from the Linux release. The validator checks each file against the earlier digest.
 3. Run these commands from the repository root with Python 3.12 or later, where `WHEELS` is the absolute path of that directory.
 
    ```bash
-   TAG=core-0.1.0
+   TAG=core-0.1.0.post1
    mkdir -p "releases/$TAG"
    (cd "$WHEELS" && sha256sum -- *.whl) > "releases/$TAG/SHA256SUMS"
    python -m pip install twine==7.0.0 packaging==26.4
@@ -61,11 +61,13 @@ Metadata must pass the current index rules. `License-File` requires metadata ver
 
 ## Publish
 
+For the Apple Silicon release, run [Check Apple Silicon installation](https://github.com/knowlytix/modeva-core/actions/workflows/macos-check.yml) with `github` after creating the release, then with `testpypi` and `pypi` after each upload. Check both Python versions before advancing to the next index.
+
 1. Run [Publish Core wheels](https://github.com/knowlytix/modeva-core/actions/workflows/publish.yml) from `main` with the selected release and `validate`. Review the results, then repeat with `testpypi`. The three native packages are uploaded and verified before the umbrella.
 2. Test installation in a fresh environment with the runtime dependencies installed from the production index. Select the four distributions explicitly so pip fetches only the reviewed wheels from TestPyPI.
 
    ```bash
-   python -m pip install --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ modeva-core==0.1.0 modeva-tfm-core==0.1.3 modeva-gbdt-core==0.1.7 modeva-gms-core==0.1.5
+   python -m pip install --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ modeva-core==0.1.0.post1 modeva-tfm-core==0.1.3.post1 modeva-gbdt-core==0.1.7.post1 modeva-gms-core==0.1.5.post1
    python -m pip check
    python examples/check_installation.py
    ```

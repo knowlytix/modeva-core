@@ -4,17 +4,34 @@
 
 | Package | Version | Import | Purpose |
 |---|---|---|---|
-| `modeva-tfm-core` | 0.1.3 | `modeva_tfm` | Evaluate decisions and monitor changes in a population |
-| `modeva-gbdt-core` | 0.1.7 | `modeva_gbdt` | Explain tree models |
-| `modeva-gms-core` | 0.1.5 | `modeva_gms` | Trace the evidence behind an answer |
+| `modeva-tfm-core` | 0.1.3.post1 | `modeva_tfm` | Evaluate decisions and monitor changes in a population |
+| `modeva-gbdt-core` | 0.1.7.post1 | `modeva_gbdt` | Explain tree models |
+| `modeva-gms-core` | 0.1.5.post1 | `modeva_gms` | Trace the evidence behind an answer |
+
+## System requirements
+
+Use **64-bit CPython 3.12 or 3.13**. Python **3.13.5 is excluded on every platform**. For a new environment we recommend Python 3.12. Wheels are available for macOS 15 or later on Apple Silicon, Windows x64 and Linux on x86-64 or ARM64. Linux requires glibc 2.28 or later. On a Mac, use native ARM64 Python. Intel Macs and Python running under Rosetta are unsupported.
+
+pip installs the three packages listed above and their required dependencies, including PyTorch. Optional backends and model weights are separate. See the [installation guide](https://github.com/knowlytix/modeva-core/blob/main/docs/installation.md#system-requirements) for extras and platform checks.
+
+| Package | RAM tested / recommended | Installed size | Free disk recommended |
+|---|---|---|---|
+| TFM | 512 MiB / 1 GiB | 0.46 GiB | 2 GiB |
+| GBDT including TFM | 512 MiB / 1 GiB | 0.46 GiB | 2 GiB |
+| GMS | 1 GiB / 2 GiB | 6.6 GiB | 20 GiB |
+| All three together | 1 GiB / 2 GiB | 6.7 GiB | 20 GiB |
+
+These figures cover the [CPU examples](https://github.com/knowlytix/modeva-core/tree/main/examples) on Linux ARM64 with Python 3.12. RAM is the budget for a single example. Disk estimates include the environment and its default dependencies. Allow extra space for data, optional packages and model weights.
+
+The CPU examples need **no GPU or dedicated video memory**. For GPU workloads, install a [compatible PyTorch build](https://pytorch.org/get-started/locally/) first. Memory needs depend on model size, batch size and context length.
+
+In a Kumo Small context selection test with 6,000 selected rows and 20,000 candidates, PyTorch allocated a peak of 408 MiB and reserved 490 MiB on an NVIDIA GB10 with shared memory. These figures exclude driver overhead and do not establish a minimum GPU size.
 
 ## Installation
 
 ```bash
-python -m pip install modeva-core==0.1.0
+python -m pip install modeva-core==0.1.0.post1
 ```
-
-Use CPython 3.12 or 3.13. For Linux x86-64 and ARM64, use glibc 2.28 or later. Check the [release files](https://github.com/knowlytix/modeva-core/releases) for the available platforms. A Windows x86-64 installation requires a matching `win_amd64` wheel for each package.
 
 Core and Pro share Python import names. Use a separate environment for each edition.
 

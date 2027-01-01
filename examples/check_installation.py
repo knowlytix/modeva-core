@@ -1,4 +1,4 @@
-"""Check the compiled packages installed by modeva-core 0.1.0."""
+"""Check the compiled packages installed by modeva-core 0.1.0.post1."""
 
 import platform
 import sys
@@ -9,16 +9,18 @@ from importlib.metadata import version
 def main():
     target = (sys.platform, platform.machine().lower())
     if (sys.implementation.name != "cpython" or sys.version_info[:2] not in {(3, 12), (3, 13)}
-            or target not in {("linux", "aarch64"), ("linux", "x86_64"), ("win32", "amd64")}):
+            or target not in {("linux", "aarch64"), ("linux", "x86_64"), ("win32", "amd64"), ("darwin", "arm64")}):
         raise SystemExit("Use CPython 3.12 or 3.13 on a platform listed in the release.")
-    if target == ("linux", "x86_64") and sys.version_info[:3] == (3, 13, 5):
-        raise SystemExit("Use CPython 3.12 or 3.13.18 on Linux x86-64.")
-    if version("modeva-core") != "0.1.0":
-        raise SystemExit("Expected modeva-core 0.1.0.")
+    if sys.platform == "darwin" and int(platform.mac_ver()[0].split(".")[0]) < 15:
+        raise SystemExit("Use macOS 15 or later on Apple Silicon.")
+    if sys.version_info[:3] == (3, 13, 5):
+        raise SystemExit("CPython 3.13.5 is excluded on every platform. Use 3.12 or another 3.13 patch release.")
+    if version("modeva-core") != "0.1.0.post1":
+        raise SystemExit("Expected modeva-core 0.1.0.post1.")
     versions = {
-        "modeva_tfm": "0.1.3",
-        "modeva_gbdt": "0.1.7",
-        "modeva_gms": "0.1.5",
+        "modeva_tfm": "0.1.3.post1",
+        "modeva_gbdt": "0.1.7.post1",
+        "modeva_gms": "0.1.5.post1",
     }
     for package, expected in versions.items():
         dist = package.replace("_", "-") + "-core"
