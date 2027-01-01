@@ -324,6 +324,8 @@ def notebook_problems(root, lab):
     if notebook["metadata"].get("kernelspec", {}).get("name") != "python3":
         problems.append("use the python3 kernel")
     for cell in notebook["cells"]:
+        if re.search(r"@@[A-Za-z][A-Za-z0-9_-]*@@", text_of(cell)):
+            problems.append(f"unresolved draft marker in cell {cell['id']}")
         # Tags such as raises-exception and skip-execution would hide a failure.
         if cell["metadata"]:
             problems.append(f"remove the metadata of cell {cell['id']}")
