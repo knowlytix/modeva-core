@@ -1,5 +1,9 @@
 # Release history
 
+## [core-0.1.0](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0)
+
+Six Windows x64 wheels extend the release to CPython 3.12 and 3.13 on Windows. The twelve Linux wheels and the umbrella package are identical to Linux revision 2. The [requirements file](requirements.txt) selects the matching downloads and checks their [SHA-256 digests](releases/core-0.1.0/SHA256SUMS).
+
 ## [core-0.1.0-linux-r2](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux-r2)
 
 Revision 2 adds an installer check for Linux x86-64. CPython 3.13.5 is excluded on this platform after an import failure. The compiled binaries are unchanged.

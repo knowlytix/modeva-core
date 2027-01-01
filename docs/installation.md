@@ -2,7 +2,7 @@
 
 ## Platform
 
-The Linux release targets CPython 3.12 and 3.13 on ARM64 (`aarch64`) and x86-64 (`x86_64`). Use glibc 2.28 or later for the supported configuration. These wheels cannot be installed on Windows, macOS or musl Linux.
+Use CPython 3.12 or 3.13 on Windows x64 (`AMD64`), Linux ARM64 (`aarch64`) or Linux x86-64 (`x86_64`). Linux requires glibc 2.28 or later. On Linux, check the interpreter and glibc version before creating the environment.
 
 ```bash
 python -c "import sys, platform; print(sys.implementation.name, sys.version, platform.system(), platform.machine())"
@@ -11,11 +11,11 @@ getconf GNU_LIBC_VERSION
 
 ## Interpreter compatibility
 
-The x86-64 Linux build excludes Python 3.13.5 because the system interpreter on one AMD workstation crashed during garbage collection. The same wheel passed on CPython 3.13.18 with ROCm. Use 3.12 or 3.13.18 for x86-64. Create a new environment instead of changing the operating system's Python.
+The x86-64 Linux build excludes Python 3.13.5 because the system interpreter on one AMD workstation crashed during garbage collection. The same wheel passed on CPython 3.13.18 with ROCm. Use 3.12 or 3.13.18 for Linux x86-64. Create a new environment instead of changing the operating system's Python.
 
 ## A new Python environment
 
-Core and Pro share Python import names. Use a separate environment for each edition. From the root of this repository, run the following commands.
+Core and Pro share Python import names. Use a separate environment for each edition. On Linux, run these commands from the root of this repository.
 
 ```bash
 python -m venv .venv
@@ -25,11 +25,24 @@ python -m pip check
 python examples/check_installation.py
 ```
 
-The requirements file selects the three matching Linux wheels and the umbrella package by Python version and architecture. Pip may ignore every entry on an unsupported platform. The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
+The requirements file selects the three matching native wheels and the umbrella package by Python version and architecture. Pip may ignore every entry on an unsupported platform. The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
+
+### Windows PowerShell
+
+Use the 64-bit Python launcher. Replace `-3.12` with `-3.13` if needed. The commands use the virtual environment directly.
+
+```powershell
+git clone --branch core-0.1.0 --depth 1 https://github.com/knowlytix/modeva-core.git
+cd modeva-core
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe examples\check_installation.py
+```
 
 ## Local wheel files
 
-Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux-r2) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following commands also work if you downloaded all 13 wheels.
+Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following Linux commands also work if you downloaded all 19 wheels.
 
 ```bash
 (cd wheels && sha256sum --check --ignore-missing ../SHA256SUMS)

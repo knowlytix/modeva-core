@@ -7,7 +7,7 @@ on:
         description: Choose the release with the reviewed wheel manifest.
         type: choice
         options: [core-0.1.0-linux-r2, core-0.1.0]
-        default: core-0.1.0-linux-r2
+        default: core-0.1.0
         required: true
       environment:
         description: Package index. PyPI requires a verified TestPyPI release.

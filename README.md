@@ -1,6 +1,6 @@
 # MoDeVa Core
 
-**Model Development and Validation** · [Download Linux wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux-r2) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
+**Model Development and Validation** · [Download Linux and Windows wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
 
 MoDeVa Core provides three compiled Python packages. Use GBDT to explain a tree model, TFM to evaluate decisions and monitor changes in a population, and GMS to trace the evidence behind an answer.
 
@@ -12,18 +12,18 @@ MoDeVa Core provides three compiled Python packages. Use GBDT to explain a tree 
 
 ## Installation
 
-MoDeVa Core 0.1.0 supports **CPython 3.12 and 3.13 on Linux ARM64 and x86-64**. Use a glibc-based Linux environment. On x86-64, use Python 3.12 or 3.13.18. The Linux x86-64 wheels exclude Python 3.13.5 after a native import failure on that interpreter. Each package uses the same API on both architectures. See the [release notes](CHANGELOG.md) for the supported builds.
+MoDeVa Core 0.1.0 supports **CPython 3.12 and 3.13 on Linux ARM64, Linux x86-64 and Windows x64**. Linux requires glibc 2.28 or later. On Linux x86-64, use Python 3.12 or 3.13.18. The Linux x86-64 wheels exclude Python 3.13.5 after a native import failure on that interpreter. See the [release notes](CHANGELOG.md) for the supported builds.
 
 In a new virtual environment on a supported machine, install all three packages with one command.
 
 ```bash
-python -m pip install -r https://raw.githubusercontent.com/knowlytix/modeva-core/core-0.1.0-linux-r2/requirements.txt
+python -m pip install -r https://raw.githubusercontent.com/knowlytix/modeva-core/core-0.1.0/requirements.txt
 ```
 
-To run the installation check and the examples, clone the repository in a new directory.
+To run the installation check and the examples, clone the repository in a new directory. The following commands use a Linux shell. See the [Windows PowerShell instructions](docs/installation.md#windows-powershell) for Windows.
 
 ```bash
-git clone --branch core-0.1.0-linux-r2 --depth 1 https://github.com/knowlytix/modeva-core.git
+git clone --branch core-0.1.0 --depth 1 https://github.com/knowlytix/modeva-core.git
 cd modeva-core
 python3.12 -m venv .venv
 source .venv/bin/activate

@@ -44,7 +44,7 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
 3. Run these commands from the repository root with Python 3.12 or later, where `WHEELS` is the absolute path of that directory.
 
    ```bash
-   TAG=core-0.1.0-linux-r2
+   TAG=core-0.1.0
    mkdir -p "releases/$TAG"
    (cd "$WHEELS" && sha256sum -- *.whl) > "releases/$TAG/SHA256SUMS"
    python -m pip install twine==7.0.0 packaging==26.4
