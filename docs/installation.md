@@ -1,5 +1,15 @@
 # Installing MoDeVa Core
 
+## PyPI installation
+
+In a new virtual environment, run the following command to install [MoDeVa Core](https://pypi.org/project/modeva-core/).
+
+```bash
+python -m pip install modeva-core
+```
+
+For the exact versions in this release, use `python -m pip install modeva-core==0.1.0`. For GPU work, install the matching PyTorch build first.
+
 ## Platform
 
 Use CPython 3.12 or 3.13 on Windows x64 (`AMD64`), Linux ARM64 (`aarch64`) or Linux x86-64 (`x86_64`). Linux requires glibc 2.28 or later. On Linux, check the interpreter and glibc version before creating the environment.
@@ -20,12 +30,12 @@ Core and Pro share Python import names. Use a separate environment for each edit
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install modeva-core==0.1.0
 python -m pip check
 python examples/check_installation.py
 ```
 
-The requirements file selects the three matching native wheels and the umbrella package by Python version and architecture. Pip may ignore every entry on an unsupported platform. The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
+To use the GitHub release directly, run `python -m pip install -r requirements.txt` in the repository. The requirements file selects the three matching native wheels and the umbrella package by Python version and architecture. Pip may ignore every entry on an unsupported platform. The check prints the distribution versions and verifies the compiled Core modules and public APIs. Pip needs access to GitHub release assets and a package index for dependencies. GMS uses PyTorch. For a GPU environment, install a compatible PyTorch build before installing the wheels.
 
 ### Windows PowerShell
 
@@ -35,7 +45,7 @@ Use the 64-bit Python launcher. Replace `-3.12` with `-3.13` if needed. The comm
 git clone --branch core-0.1.0 --depth 1 https://github.com/knowlytix/modeva-core.git
 cd modeva-core
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install modeva-core==0.1.0
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe examples\check_installation.py
 ```
@@ -54,12 +64,12 @@ Pip may still download dependencies. For an offline installation, first populate
 
 ## Individual packages
 
-To install only TFM, use its wheel. For GBDT, install the TFM wheel alongside it. For GMS, use the GMS wheel. The installation check expects the umbrella package and all three native packages.
+Use `python -m pip install` followed by a distribution name below. GBDT also installs TFM. The installation check expects the umbrella package and all three native packages.
 
 | Distribution | Import | Optional extras |
 |---|---|---|
-| `modeva-tfm-core` | `modeva_tfm` | `temporal`, `kumo`, `chronos3`, `constraints`, `screening` |
-| `modeva-gbdt-core` | `modeva_gbdt` | `xgboost`, `lightgbm`, `catboost`, `all` |
-| `modeva-gms-core` | `modeva_gms` | `z3`, `llm`, `compiler`, `viz`, `pdf`, `entities`, `kgcheck-rdf`, `kgcheck-owl` |
+| [`modeva-tfm-core`](https://pypi.org/project/modeva-tfm-core/) | `modeva_tfm` | `temporal`, `kumo`, `chronos3`, `constraints`, `screening` |
+| [`modeva-gbdt-core`](https://pypi.org/project/modeva-gbdt-core/) | `modeva_gbdt` | `xgboost`, `lightgbm`, `catboost`, `all` |
+| [`modeva-gms-core`](https://pypi.org/project/modeva-gms-core/) | `modeva_gms` | `z3`, `llm`, `compiler`, `viz`, `pdf`, `entities`, `kgcheck-rdf`, `kgcheck-owl` |
 
 For example, after installing the three packages, use `python -m pip install "modeva-gbdt-core[xgboost]==0.1.7"` to add the XGBoost backend. Provider packages, model weights and external services have their own availability and terms.
