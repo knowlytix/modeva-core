@@ -97,7 +97,7 @@ def load_manifest(path):
         seen.add(key)
         files[name] = digest
     native = EXPECTED
-    if Path(path).parent.name == "core-0.1.0.post1":
+    if Path(path).parent.name == "core-0.1.0.post1-r2":
         native = native | {(n, p, MACOS) for n in NATIVE for p in PYTHONS}
     if Path(path).parent.name == "core-0.1.0-linux-r2":
         native = {key for key in EXPECTED if key[2] != "win_amd64"}
@@ -315,7 +315,7 @@ def main():
     index.add_argument("--attempts", type=int, default=20)
     index.add_argument("--delay", type=float, default=15)
     args = parser.parse_args()
-    if Path(args.manifest).parent.name == "core-0.1.0.post1":
+    if Path(args.manifest).parent.name == "core-0.1.0.post1-r2":
         NATIVE = {key: value + ".post1" for key, value in NATIVE.items()}
         VERSIONS = {**NATIVE, UMBRELLA: "0.1.0.post1"}
         UMBRELLA_FILE = "modeva_core-0.1.0.post1-py3-none-any.whl"

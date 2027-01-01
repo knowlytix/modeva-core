@@ -1,12 +1,12 @@
 # MoDeVa Core
 
-`modeva-core` installs a tested set of the three MoDeVa Core packages. The wheel holds metadata and license files, and pip resolves the compiled packages as dependencies.
+MoDeVa Core installs three Python packages for developing and validating AI systems. GBDT explains how a tree model arrives at a score. TFM helps identify where predictions are unreliable and how a change in decision policy would affect outcomes. GMS connects claims in generated answers to source material and checks them against explicit rules.
 
 | Package | Version | Import | Purpose |
 |---|---|---|---|
-| `modeva-tfm-core` | 0.1.3.post1 | `modeva_tfm` | Evaluate decisions and monitor changes in a population |
-| `modeva-gbdt-core` | 0.1.7.post1 | `modeva_gbdt` | Explain tree models |
-| `modeva-gms-core` | 0.1.5.post1 | `modeva_gms` | Trace the evidence behind an answer |
+| `modeva-tfm-core` | 0.1.3.post1 | `modeva_tfm` | Interpret predictions and detect model weaknesses |
+| `modeva-gbdt-core` | 0.1.7.post1 | `modeva_gbdt` | Build and explain interpretable tree models |
+| `modeva-gms-core` | 0.1.5.post1 | `modeva_gms` | Build knowledge graphs and verify answers |
 
 ## System requirements
 

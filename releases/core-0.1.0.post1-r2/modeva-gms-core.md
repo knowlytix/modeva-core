@@ -1,6 +1,10 @@
 # MoDeVa-GMS Core
 
-`modeva-gms-core` builds knowledge graphs from documents and answers questions over them. It is the limited edition of MoDeVa-GMS, free for internal use under the PolyForm Internal Use License 1.0.0, with the same features as the full edition (Pro, `modeva-gms`) and two limits:
+Build knowledge graphs from documents, trace claims to their sources and test language model answers against evidence and rules.
+
+GMS links each extracted relationship to the passage it came from. You can use the graph to generate test questions and identify whether required evidence was missing from retrieval or left uncited in the answer. Geometric memory flags relationships that appear unusual in the learned graph. A separate rule check determines whether a claim conflicts with the rules you supply.
+
+## Core edition limits
 
 | Limit | Core | Pro |
 |---|---|---|

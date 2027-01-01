@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "modeva-core"
 version = "0.1.0.post1"
-description = "Installs the MoDeVa Core packages for tabular models, boosted trees and evidence tracing"
+description = "Develop interpretable predictive models, evaluate the decisions they support and verify language model answers against source evidence and rules."
 readme = "README.md"
 requires-python = ">=3.12,!=3.13.5,<3.14"
 license = "LicenseRef-PolyForm-Internal-Use-1.0.0"

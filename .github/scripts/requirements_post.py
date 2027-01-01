@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / "releases/core-0.1.0"
-TARGET = REPO / "releases/core-0.1.0.post1"
+TARGET = REPO / "releases/core-0.1.0.post1-r2"
 
 
 def update(src, dest):
@@ -22,6 +22,9 @@ def update(src, dest):
     if "## System requirements" not in text:
         raise ValueError(f"Missing requirements for {project}")
     # ZipInfo defaults to a fixed timestamp instead of the time of repackaging.
+    summary = text.split("\n\n", 2)[1].strip()
+    if not summary or "\n" in summary or len(summary) > 200:
+        raise ValueError(f"Expected a one-line project summary for {project}")
     rows = []
     with zipfile.ZipFile(src) as old, zipfile.ZipFile(out, "x", compression=zipfile.ZIP_DEFLATED) as new:
         for entry in old.infolist():
@@ -38,6 +41,9 @@ def update(src, dest):
                 header, n = re.subn(r"(?m)^Requires-Python: .+$", "Requires-Python: >=3.12,!=3.13.5,<3.14", header)
                 if n != 1:
                     raise ValueError(f"Missing Python requirement in {src}")
+                header, n = re.subn(r"(?m)^Summary: .+(?:\n[ \t].*)*", lambda _: "Summary: " + summary, header)
+                if n != 1:
+                    raise ValueError(f"Missing summary in {src}")
                 data = (header + "\n\n" + text).encode()
             new.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=3)
             digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()

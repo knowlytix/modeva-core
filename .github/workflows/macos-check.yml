@@ -45,7 +45,7 @@ jobs:
           dir="$RUNNER_TEMP/wheels"
           mkdir "$dir"
           if [[ "$SOURCE" == github ]]; then
-            gh release download core-0.1.0.post1 -D "$dir" -p '*-py3-none-any.whl' -p "*-$py-$py-macosx_15_0_arm64.whl"
+            gh release download core-0.1.0.post1-r2 -D "$dir" -p '*-py3-none-any.whl' -p "*-$py-$py-macosx_15_0_arm64.whl"
           else
             index=https://pypi.org/simple/
             if [[ "$SOURCE" == testpypi ]]; then index=https://test.pypi.org/simple/; fi
@@ -53,7 +53,7 @@ jobs:
               modeva-core==0.1.0.post1 modeva-tfm-core==0.1.3.post1 modeva-gbdt-core==0.1.7.post1 modeva-gms-core==0.1.5.post1
           fi
           cd "$dir"
-          grep -E -- "-($py-$py-macosx_15_0_arm64|py3-none-any)\.whl$" "$GITHUB_WORKSPACE/releases/core-0.1.0.post1/SHA256SUMS" > checks
+          grep -E -- "-($py-$py-macosx_15_0_arm64|py3-none-any)\.whl$" "$GITHUB_WORKSPACE/releases/core-0.1.0.post1-r2/SHA256SUMS" > checks
           test "$(wc -l < checks)" -eq 4
           test "$(ls *.whl | wc -l)" -eq 4
           shasum -a 256 -c checks

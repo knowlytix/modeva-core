@@ -1,8 +1,8 @@
 # MoDeVa Core
 
-**Model Development and Validation** · [PyPI](https://pypi.org/project/modeva-core/) · [Download macOS, Linux and Windows wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
+**Model Development and Validation** · [PyPI](https://pypi.org/project/modeva-core/) · [Download macOS, Linux and Windows wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1-r2) · [Installation](docs/installation.md) · [Edition limits](docs/core-vs-pro.md)
 
-MoDeVa Core provides three compiled Python packages. Use GBDT to explain a tree model, TFM to evaluate decisions and monitor changes in a population, and GMS to trace the evidence behind an answer.
+MoDeVa Core installs three Python packages for developing and validating AI systems. GBDT explains how a tree model arrives at a score. TFM helps identify where predictions are unreliable and how a change in decision policy would affect outcomes. GMS connects claims in generated answers to source material and checks them against explicit rules.
 
 | Package | Version | Example |
 |---|---|---|
@@ -23,7 +23,7 @@ python -m pip install modeva-core
 To run the installation check and the examples, clone the repository in a new directory. The following commands use a Linux or macOS shell. See the [Windows PowerShell instructions](docs/installation.md#windows-powershell) for Windows.
 
 ```bash
-git clone --branch core-0.1.0.post1 --depth 1 https://github.com/knowlytix/modeva-core.git
+git clone --branch core-0.1.0.post1-r2 --depth 1 https://github.com/knowlytix/modeva-core.git
 cd modeva-core
 python3.12 -m venv .venv
 source .venv/bin/activate

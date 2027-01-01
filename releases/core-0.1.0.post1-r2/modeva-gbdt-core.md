@@ -1,12 +1,14 @@
-# modeva-gbdt Core
+# MoDeVa-GBDT Core
 
-Core is free for internal use, commercial organizations included, under the PolyForm Internal Use License 1.0.0. The full
-edition, `modeva-gbdt`, has no interaction limit and requires a commercial license for commercial use.
+Build interpretable gradient-boosted trees and explain how individual features and feature pairs contribute to a prediction.
 
-`modeva-gbdt-core` fits gradient-boosted trees with XGBoost, LightGBM or CatBoost and rewrites the fitted
-ensemble exactly as a purified functional-ANOVA model: an intercept plus main effects and two-way interactions.
-Each component has mean zero under the product of the training marginals, so the decomposition is unique and
-each component's variance share says how much of the model it carries.
+GBDT expresses a fitted model score as a baseline plus the effects of individual features and interactions between pairs of features. These contributions add up to the original score. You can also explain why a particular score differs from the average score of a reference group you select.
+
+## Model structure
+
+GBDT supports XGBoost, LightGBM and CatBoost. It uses functional analysis of variance (fANOVA) to decompose the fitted score exactly. Each component has mean zero under the product of the training marginals. Its variance share measures how much of the variation in the score it explains under that distribution.
+
+## Core edition limits
 
 The Core edition is limited to two-way interactions. A request that implies an interaction of three or more
 features raises `ValueError`, and so does a fitted or loaded model that contains one, for example through

@@ -1,9 +1,10 @@
-# modeva-tfm Core
+# MoDeVa-TFM Core
 
-`modeva-tfm-core` fits, explains and diagnoses models with tabular and time-series foundation models:
-interpretable functional-ANOVA models, native explanations, weakness detection, distribution-shift
-diagnostics, uncertainty, context selection and serving. It is distributed as one compiled wheel per platform
-under the PolyForm Internal Use License 1.0.0. The import name is `modeva_tfm`. Plotting (plotly) is included.
+Use tabular and time-series foundation models to make interpretable predictions, identify model weaknesses and evaluate decision policies.
+
+TFM creates named features from event histories and helps select which records a foundation model uses as context. You can examine how features influence a prediction, find groups for which predictions are less reliable and compare potential corrections. To assess a decision policy, specify the costs of possible outcomes and compare the actions that different thresholds would produce.
+
+The package includes context selection, drift monitoring, uncertainty estimates and model distillation. Import it as `modeva_tfm`.
 
 ## Core edition limits
 

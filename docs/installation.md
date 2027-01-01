@@ -82,7 +82,7 @@ From a checkout of this release, run `python examples/check_installation.py` to 
 Use the 64-bit Python launcher. Replace `-3.12` with `-3.13` if needed. The commands use the virtual environment directly.
 
 ```powershell
-git clone --branch core-0.1.0.post1 --depth 1 https://github.com/knowlytix/modeva-core.git
+git clone --branch core-0.1.0.post1-r2 --depth 1 https://github.com/knowlytix/modeva-core.git
 cd modeva-core
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install modeva-core==0.1.0.post1
@@ -92,7 +92,7 @@ py -3.12 -m venv .venv
 
 ## Local wheel files
 
-Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following Linux commands also work if you downloaded all 25 wheels.
+Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1-r2) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following Linux commands also work if you downloaded all 25 wheels.
 
 ```bash
 (cd wheels && sha256sum --check --ignore-missing ../SHA256SUMS)

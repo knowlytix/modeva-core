@@ -39,14 +39,14 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
    |---|---|---|
    | `core-0.1.0-linux-r2` | Linux ARM64 and x86-64 | 13 |
    | `core-0.1.0` | Linux ARM64, Linux x86-64 and Windows x86-64 | 19 |
-   | `core-0.1.0.post1` | Linux ARM64, Linux x86-64, Windows x64 and macOS 15 ARM64 | 25 |
+   | `core-0.1.0.post1-r2` | Linux ARM64, Linux x86-64, Windows x64 and macOS 15 ARM64 | 25 |
 
-   For the post-release, place the verified wheels from `core-0.1.0` and the six Apple Silicon builds listed in `releases/core-0.1.0.post1/macos-inputs.sha256` in `$ORIGINALS`. Run `python -I .github/scripts/requirements_post.py "$ORIGINALS" "$work/dist"` to apply the post-release metadata and descriptions. The script compares each native payload with its original. All distributions exclude Python 3.13.5. Set `WHEELS="$work/dist"` for the checks below.
+   For the post-release, place the verified wheels from `core-0.1.0` and the six Apple Silicon builds listed in `releases/core-0.1.0.post1-r2/macos-inputs.sha256` in `$ORIGINALS`. Run `python -I .github/scripts/requirements_post.py "$ORIGINALS" "$work/dist"` to apply the post-release metadata and descriptions. The script compares each native payload with its original. All distributions exclude Python 3.13.5. Set `WHEELS="$work/dist"` for the checks below.
 
 3. Run these commands from the repository root with Python 3.12 or later, where `WHEELS` is the absolute path of that directory.
 
    ```bash
-   TAG=core-0.1.0.post1
+   TAG=core-0.1.0.post1-r2
    mkdir -p "releases/$TAG"
    (cd "$WHEELS" && sha256sum -- *.whl) > "releases/$TAG/SHA256SUMS"
    python -m pip install twine==7.0.0 packaging==26.4

@@ -20,7 +20,7 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().with_name("core_release.py")
 REPO = SCRIPT.parents[2]
-POST1 = "core-0.1.0.post1"
+POST1 = "core-0.1.0.post1-r2"
 WINDOWS_RELEASE = "core-0.1.0"
 LINUX_RELEASE = "core-0.1.0-linux-r2"
 MACOS = "macosx_15_0_arm64"
