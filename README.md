@@ -33,9 +33,14 @@ python examples/check_installation.py
 
 For installation directly from GitHub, use `python -m pip install -r requirements.txt`. The [requirements file](requirements.txt) gives the release URL and SHA-256 digest for each wheel. Pip resolves other dependencies separately. The [installation guide](docs/installation.md) also covers local wheel files and optional dependencies.
 
-## Book companion
+## Book companions
 
-The [book companion](book/README.md) has 68 notebooks arranged by chapter for *Statistical Learning, Language Models, and Governed Agents* by Agus Sudjianto.
+Agus Sudjianto’s two books use banking examples to study how models are built, tested and put into service. The public notebooks use synthetic data. Each chapter has links to the notebooks on GitHub and in Google Colab.
+
+| Book | Notebooks by chapter |
+|---|---|
+| [Statistical Learning, Language Models, and Governed Agents](https://knowlytix.ai/books/statistical-learning/) | [68 notebooks](book/README.md) |
+| [Enterprise AI Engineering and Governed Deployment](https://knowlytix.ai/books/engineering/) | [36 labs and 3 supplements](engineering/README.md) |
 
 ## Examples
 
