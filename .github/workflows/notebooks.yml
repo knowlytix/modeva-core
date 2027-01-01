@@ -1,0 +1,75 @@
+name: Notebooks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - "README.md"
+      - ".github/scripts/check_notebooks.py"
+      - ".github/workflows/notebooks.yml"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - "README.md"
+      - ".github/scripts/check_notebooks.py"
+      - ".github/workflows/notebooks.yml"
+  schedule:
+    # Once a month, to find new dependency releases that break an example.
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+
+# The notebooks need no secrets. Pull requests receive a read-only token.
+permissions: {}
+
+concurrency:
+  group: notebooks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check files and links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --only-binary :all: nbformat==5.11.1
+      - run: python -I .github/scripts/check_notebooks.py check
+
+  run:
+    name: Run ${{ matrix.package }} on Python ${{ matrix.python }}
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux x86-64 wheels exclude Python 3.13.5, so the 3.13 release is exact.
+        python: ["3.12", "3.13.18"]
+        package: [core, gbdt, tfm, gms]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      # The CPU build of PyTorch avoids a large CUDA download for every notebook.
+      - name: Install the notebook tools
+        run: |
+          python -m pip install --only-binary :all: nbformat==5.11.1 nbclient==0.11.0 ipykernel==7.4.0
+          python -m pip install --only-binary :all: --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+      - name: Run each notebook in a new environment
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: python -I .github/scripts/check_notebooks.py run --package "$PACKAGE" --jobs 2

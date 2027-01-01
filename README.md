@@ -43,6 +43,10 @@ python examples/tfm/decisions.py
 python examples/gms/evidence.py
 ```
 
+## Notebooks
+
+The [notebook directory](notebooks/README.md) has 19 short tutorials with synthetic data, and each one opens in Colab. Begin with [Getting Started](notebooks/Getting_Started.ipynb), or [open it in Colab](https://colab.research.google.com/github/knowlytix/modeva-core/blob/main/notebooks/Getting_Started.ipynb). The [API reference](https://knowlytix.ai/docs/) covers [GBDT](https://knowlytix.ai/docs/gbdt/), [TFM](https://knowlytix.ai/docs/tfm/) and [GMS](https://knowlytix.ai/docs/gms/).
+
 ## Distribution and licensing
 
 PyPI and GitHub Releases host the compiled packages. The repository contains documentation, installation files and examples. The package implementations remain private.
