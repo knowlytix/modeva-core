@@ -9,7 +9,9 @@ The GitHub environments below allow only the `main` branch. The release operator
 1. Sign in to [TestPyPI](https://test.pypi.org/account/login/) and [PyPI](https://pypi.org/account/login/). Each site has its own account. Verify your email and configure two-factor authentication on each.
 2. Open the [TestPyPI publishing form](https://test.pypi.org/manage/account/publishing/) or the [PyPI publishing form](https://pypi.org/manage/account/publishing/).
 3. Under **Add a new pending publisher**, choose **GitHub**. Enter `knowlytix` for Owner, `modeva-core` for Repository name and `publish.yml` for Workflow name.
-4. Enter one project name and its environment from the table. Choose **Add**. Repeat for the other three projects on that site, then do the same on the other site. An account with existing projects can use the Publishing page of each project instead.
+4. Register the first three rows in the table, one at a time, on each site. A personal account can have [at most three pending publishers](https://github.com/pypi/warehouse/blob/7dc151045aed016c70239bed93aee5b565e17406/warehouse/accounts/views.py#L2011-L2028) at once. For a project that already exists, use its own Publishing page.
+5. Start the upload for the appropriate index as described below. Once the first native project appears under **Projects with active publishers**, refresh the publishing page. Add the fourth row for `modeva-core` on that same index. Keep all active publishers in place. Repeat this step when publishing to the other index.
+6. If the umbrella job has already stopped with `invalid-publisher`, check that the fourth row is saved with the correct environment. Use **Re-run failed jobs** on the original GitHub Actions run. The three successful native uploads are preserved.
 
 | Project | TestPyPI environment | PyPI environment |
 |---|---|---|
