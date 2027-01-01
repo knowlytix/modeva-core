@@ -1,0 +1,1063 @@
+[
+  {
+    "chapter": 1,
+    "chapterTitle": "Interpretable Gradient Boosting Model",
+    "day": 1,
+    "lab": "01",
+    "path": "book/ch01/01-credit-decision-and-data.ipynb",
+    "title": "The Credit Decision and Its Data",
+    "summary": "Build a balanced credit sample, fit a first logistic score and bring its probabilities back to the population.",
+    "scope": "Uses 70,000 newly simulated applicants with nine attributes instead of the book's larger population and thirteen attributes, so the numbers differ from the book.",
+    "apis": [
+      "modeva_tfm.SplitLedger",
+      "modeva_tfm.shift.prior_odds_adjust"
+    ]
+  },
+  {
+    "chapter": 1,
+    "chapterTitle": "Interpretable Gradient Boosting Model",
+    "day": 1,
+    "lab": "02",
+    "path": "book/ch01/02-how-gradient-boosting-builds-a-score.ipynb",
+    "title": "How Gradient Boosting Builds a Credit Score",
+    "summary": "Compute one boosted leaf by hand, rebuild a fitted score from its trees and choose depth and learning rate.",
+    "scope": "The grid covers four depths and two learning rates; Core fits depths one and two, and XGBoost is called directly for depths four and six.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_gbdt.FANOVAGBDTClassifier.native_decision_function",
+      "modeva_tfm.shift.prior_odds_adjust"
+    ]
+  },
+  {
+    "chapter": 1,
+    "chapterTitle": "Interpretable Gradient Boosting Model",
+    "day": 1,
+    "lab": "03",
+    "path": "book/ch01/03-interactions-purification.ipynb",
+    "title": "Interactions and Purification: The Score as Curves and Pairs",
+    "summary": "Divide a boosted score into main effects and pairs, see how the reference changes the division, and keep only useful pairs.",
+    "scope": "A single variance-share threshold selects the pairs on newly simulated data with nine attributes; the book studies more attributes and candidate pairs.",
+    "apis": [
+      "modeva_gbdt.FANOVATables",
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_gbdt.FANOVASelectGBDTClassifier",
+      "modeva_gbdt.select_interactions",
+      "modeva_gbdt.plot_main_effects",
+      "modeva_gbdt.plot_component",
+      "modeva_tfm.shift.prior_odds_adjust"
+    ]
+  },
+  {
+    "chapter": 1,
+    "chapterTitle": "Interpretable Gradient Boosting Model",
+    "day": 1,
+    "lab": "04",
+    "path": "book/ch01/04-monotonicity-and-constraints.ipynb",
+    "title": "Monotonicity and Constraints: Checking the Score's Direction",
+    "summary": "Test whether a credit score moves the expected way at every threshold, handle the never-late code and build directions into the trees.",
+    "scope": "Nine directions are checked on simulated data, with 1,000 random what-if applicants per attribute and 300 bootstrap draws instead of the book's larger checks.",
+    "apis": [
+      "modeva_gbdt.FANOVASelectGBDTClassifier",
+      "modeva_gbdt.monotonicity_certificate",
+      "modeva_gbdt.score_profile",
+      "modeva_gbdt.plot_score_profile"
+    ]
+  },
+  {
+    "chapter": 2,
+    "chapterTitle": "Probability Calibration and Decision Rules",
+    "day": 1,
+    "lab": "05",
+    "path": "book/ch02/05-population-calibration.ipynb",
+    "title": "Population Calibration and the Lending Cut-off",
+    "summary": "Turn a boosted score into a population probability of default, then into a decision through the payoffs of lending.",
+    "scope": "Payoffs are one unit of margin against four of loss for every account, and calibration is studied on newly simulated applicants.",
+    "apis": [
+      "modeva_gbdt.FANOVASelectGBDTClassifier",
+      "modeva_gbdt.reliability_table",
+      "modeva_gbdt.plot_reliability",
+      "modeva_tfm.shift.prior_odds_adjust",
+      "modeva_tfm.LabelShiftCorrector"
+    ]
+  },
+  {
+    "chapter": 2,
+    "chapterTitle": "Probability Calibration and Decision Rules",
+    "day": 1,
+    "lab": "06",
+    "path": "book/ch02/06-applicant-explanations-and-aarc.ipynb",
+    "title": "Explaining One Decline",
+    "summary": "Explain a declined application twice: against the average score, and against similar applicants who just pass.",
+    "scope": "Five groups of attributes, a prior-odds population scale and 20 redraws of simulated reference applicants.",
+    "apis": [
+      "modeva_gbdt.FANOVASelectGBDTClassifier",
+      "modeva_gbdt.FANOVASelectGBDTClassifier.predict_components",
+      "modeva_gbdt.FANOVASelectGBDTClassifier.shapley_values",
+      "modeva_gbdt.ReferenceContrastExplainer",
+      "modeva_gbdt.leaf_similarity"
+    ]
+  },
+  {
+    "chapter": 2,
+    "chapterTitle": "Probability Calibration and Decision Rules",
+    "day": 1,
+    "lab": "07",
+    "path": "book/ch02/07-mixture-of-experts.ipynb",
+    "title": "Finding Borrower Types with a Mixture of Experts",
+    "summary": "Let several monotone boosted experts share the scoring, describe their segments and check whether the blend keeps its directions.",
+    "scope": "The center search tries 12 candidates and the tuning grid has twelve settings, both smaller than in the book, and each expert has 120 trees.",
+    "apis": [
+      "modeva_gbdt.FANOVASelectGBDTClassifier",
+      "modeva_gbdt.FANOVAMoEClassifier",
+      "modeva_gbdt.search_centroids",
+      "modeva_gbdt.tune_mixture",
+      "modeva_gbdt.segment_psi",
+      "modeva_gbdt.SegmentProfiler",
+      "modeva_gbdt.plot_expert_effects",
+      "modeva_gbdt.monotonicity_certificate",
+      "modeva_tfm.shift.prior_odds_adjust"
+    ]
+  },
+  {
+    "chapter": 3,
+    "chapterTitle": "Attention and In-Context Learning",
+    "day": 2,
+    "lab": "01",
+    "path": "book/ch03/01-attention-as-kernel.ipynb",
+    "title": "Attention as a Kernel-Weighted Average",
+    "summary": "Compute attention weights by hand, vary the temperature, and learn a similarity from data.",
+    "scope": "The values averaged here are observed outcomes; in a pretrained network they are learned vectors passed through many layers.",
+    "apis": [
+      "modeva_tfm.temporal.attention.by_value",
+      "modeva_tfm.temporal.attention.pool"
+    ]
+  },
+  {
+    "chapter": 3,
+    "chapterTitle": "Attention and In-Context Learning",
+    "day": 2,
+    "lab": "02",
+    "path": "book/ch03/02-icl-and-residual-attention.ipynb",
+    "title": "In-Context Learning and Residual Attention",
+    "summary": "Change a task by changing its labels, then correct a smoother with its own residuals.",
+    "scope": "A fixed similarity rule stands in for a pretrained network, so the lab shows the principle of in-context learning and not the accuracy of a large model.",
+    "apis": [
+      "modeva_tfm.temporal.attention.by_value",
+      "modeva_tfm.temporal.attention.pool"
+    ]
+  },
+  {
+    "chapter": 3,
+    "chapterTitle": "Attention and In-Context Learning",
+    "day": 2,
+    "lab": "03",
+    "path": "book/ch03/03-kumo-architecture-and-icl.ipynb",
+    "title": "Inside a Tabular In-Context Model",
+    "summary": "Pretrain a small tabular transformer on invented tables and apply it to simulated credit data.",
+    "scope": "The network has about 45 thousand parameters and learns from simple invented tables in seconds; the book studies a far larger pretrained model, so the scores here say nothing about that model.",
+    "apis": [
+      "modeva_tfm.make_credit_bureau",
+      "modeva_gbdt.FANOVAGBDTClassifier"
+    ]
+  },
+  {
+    "chapter": 4,
+    "chapterTitle": "Context Selection and Model Adaptation",
+    "day": 2,
+    "lab": "04",
+    "path": "book/ch04/04-context-selection.ipynb",
+    "title": "Choosing a Context for Credit Decisions",
+    "summary": "Compare random, stratified and searched contexts, and follow one applicant across redraws.",
+    "scope": "A Gaussian-kernel classifier stands in for a pretrained in-context model, so the amount of variation shown belongs to the kernel model.",
+    "apis": [
+      "modeva_tfm.ContextSelector",
+      "modeva_tfm.ContextStability",
+      "modeva_tfm.RandomBlockClassifier",
+      "modeva_tfm.make_credit_bureau",
+      "modeva_tfm.testing.KernelContextClassifier"
+    ]
+  },
+  {
+    "chapter": 4,
+    "chapterTitle": "Context Selection and Model Adaptation",
+    "day": 2,
+    "lab": "05",
+    "path": "book/ch04/05-deletion-and-gradient.ipynb",
+    "title": "Which Past Applicants Moved a Prediction?",
+    "summary": "Measure the influence of context records by deletion and by gradient, and see where the two differ.",
+    "scope": "Deletion and gradients are computed for a kernel classifier, where both can be checked by formula; deep in-context models need their own gradient definition.",
+    "apis": [
+      "modeva_tfm.ContextInfluenceExplainer",
+      "modeva_tfm.make_credit_bureau",
+      "modeva_tfm.temporal.attention.by_value",
+      "modeva_tfm.temporal.attention.pool",
+      "modeva_tfm.testing.KernelContextClassifier"
+    ]
+  },
+  {
+    "chapter": 4,
+    "chapterTitle": "Context Selection and Model Adaptation",
+    "day": 2,
+    "lab": "06",
+    "path": "book/ch04/06-fanova-direct.ipynb",
+    "title": "Functional ANOVA Fitted Directly",
+    "summary": "Fit curves and one pair surface, purify them, and read variance shares and Shapley values.",
+    "scope": "Random Fourier features replace the hidden layer of a pretrained model as the source of the curves, and the three features are synthetic.",
+    "apis": [
+      "modeva_tfm.FANOVADirectRegressor",
+      "modeva_tfm.fanova_shapley_values",
+      "modeva_tfm.interpretable.grid.tensor_purify",
+      "modeva_tfm.interpretable.grid.tensor_variance",
+      "modeva_tfm.testing.FourierFeatureRegressor"
+    ]
+  },
+  {
+    "chapter": 4,
+    "chapterTitle": "Context Selection and Model Adaptation",
+    "day": 2,
+    "lab": "07",
+    "path": "book/ch04/07-fanova-projection.ipynb",
+    "title": "Functional ANOVA Stored as Tables",
+    "summary": "Store a fitted model as curves and a surface on a grid, reload it, and compare it with boosted trees.",
+    "scope": "Random Fourier features replace the hidden layer of a pretrained model as the source of the curves, and the three features are synthetic.",
+    "apis": [
+      "modeva_tfm.FANOVARegressor",
+      "modeva_tfm.fanova_shapley_values",
+      "modeva_tfm.load_interpretable_model",
+      "modeva_tfm.testing.FourierFeatureRegressor",
+      "modeva_gbdt.FANOVAGBDTRegressor"
+    ]
+  },
+  {
+    "chapter": 4,
+    "chapterTitle": "Context Selection and Model Adaptation",
+    "day": 2,
+    "lab": "08",
+    "path": "book/ch04/08-fine-tuning.ipynb",
+    "title": "When Fine-Tuning Helps",
+    "summary": "Fine-tune a small in-context model on a table it reads badly, then on simulated credit data.",
+    "scope": "A network of about 45 thousand parameters replaces the large pretrained model, and the checkerboard is a two-class, two-by-two version, so the size of the gains does not transfer.",
+    "apis": [
+      "modeva_tfm.FineTuning",
+      "modeva_tfm.make_credit_bureau"
+    ]
+  },
+  {
+    "chapter": 5,
+    "chapterTitle": "Time Series Forecasting and Conformal Prediction",
+    "day": 2,
+    "lab": "09",
+    "path": "book/ch05/09-kumo-time-and-lags.ipynb",
+    "title": "Forecasting Electricity Load with Time Columns and Safe Lags",
+    "summary": "Turn an hourly load history into regression rows, keep every lag at or before the origin, and score one day of forecasts.",
+    "scope": "Uses a simulated load series and a small kernel-attention regressor in place of a pretrained tabular model, so the errors say nothing about a pretrained model's accuracy.",
+    "apis": [
+      "modeva_tfm.TabularForecaster",
+      "modeva_tfm.SeasonalNaiveForecaster",
+      "modeva_tfm.RollingOriginSplit",
+      "modeva_tfm.backtest",
+      "modeva_tfm.register_tabular_backend",
+      "modeva_tfm.testing.KernelBackend"
+    ]
+  },
+  {
+    "chapter": 5,
+    "chapterTitle": "Time Series Forecasting and Conformal Prediction",
+    "day": 2,
+    "lab": "10",
+    "path": "book/ch05/10-chronos3.ipynb",
+    "title": "A Small Patch Transformer and the Rolling Origin",
+    "summary": "Train a tiny quantile patch transformer on simulated series, freeze it, and compare its forecasts with two baselines at many origins.",
+    "scope": "The transformer has two small layers and is trained here on simulated series from the same family as the test series, so its results do not represent Chronos-3 or any released checkpoint.",
+    "apis": [
+      "modeva_tfm.TFMForecaster",
+      "modeva_tfm.TabularForecaster",
+      "modeva_tfm.SeasonalNaiveForecaster",
+      "modeva_tfm.RollingOriginSplit",
+      "modeva_tfm.backtest",
+      "modeva_tfm.register_forecast_backend",
+      "modeva_tfm.register_tabular_backend",
+      "modeva_tfm.testing.KernelBackend"
+    ]
+  },
+  {
+    "chapter": 5,
+    "chapterTitle": "Time Series Forecasting and Conformal Prediction",
+    "day": 2,
+    "lab": "11",
+    "path": "book/ch05/11-conditional-conformal.ipynb",
+    "title": "Prediction Intervals That Hold within Groups",
+    "summary": "Calibrate 90% intervals for simulated branch cash demand, once for all rows and once per declared group, and compare coverage.",
+    "scope": "Uses simulated independent branch-days and small scikit-learn and kernel models in place of a pretrained tabular model; the calibration rule is the same, and it does not cover dependent forecast errors.",
+    "apis": [
+      "modeva_tfm.ConditionalConformalRegressor",
+      "modeva_tfm.SplitLedger",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "01",
+    "path": "book/ch06/01-histories-and-fixed-heads.ipynb",
+    "title": "Every History Summary Is a Weighted Sum",
+    "summary": "Compute means, extremes, changes, counts, recency and runs from one six-month history by changing only the rule for the weights.",
+    "scope": "The customer portfolio is a small simulation with four chosen rules; it checks the calculations and is not evidence about real borrowers.",
+    "apis": [
+      "modeva_tfm.FixedHeads",
+      "modeva_tfm.temporal.constraint_table",
+      "modeva_tfm.temporal.attention.window",
+      "modeva_tfm.temporal.attention.by_value",
+      "modeva_tfm.temporal.attention.fixed",
+      "modeva_tfm.temporal.attention.gate",
+      "modeva_tfm.temporal.attention.last",
+      "modeva_tfm.temporal.attention.first",
+      "modeva_tfm.temporal.attention.run",
+      "modeva_tfm.temporal.attention.since",
+      "modeva_tfm.temporal.attention.months_back",
+      "modeva_tfm.temporal.attention.pool"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "02",
+    "path": "book/ch06/02-learned-temporal-heads.ipynb",
+    "title": "Learning Windows and Thresholds from Default Flags",
+    "summary": "Fit a logistic model whose history windows and thresholds are estimated from default outcomes, then compare them with the rules that generated the data.",
+    "scope": "Uses 10,000 simulated customers, four fields and a short penalty grid on a CPU; the full study uses a larger portfolio and a wider search.",
+    "apis": [
+      "modeva_tfm.HeadModel",
+      "modeva_tfm.FixedHeads"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "03",
+    "path": "book/ch06/03-pair-heads-and-interactions.ipynb",
+    "title": "Conditions That Must Hold in the Same Month",
+    "summary": "Show why two separate counts miss a joint condition, then learn a product of two gates and follow it month by month for one customer.",
+    "scope": "Uses 10,000 simulated customers and one declared pair of fields, where the full study searches every pair in a larger portfolio.",
+    "apis": [
+      "modeva_tfm.HeadModel"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "04",
+    "path": "book/ch06/04-interpretation-and-model-handoff.ipynb",
+    "title": "Reading a History Score Term by Term",
+    "summary": "Split each customer's log-odds into named history terms, compare them with the true drivers, and test whether free-form attention adds anything.",
+    "scope": "Uses 10,000 simulated customers and one pair of fields; comparison with true terms is possible only because the data are simulated.",
+    "apis": [
+      "modeva_tfm.HeadModel"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "05",
+    "path": "book/ch06/05-temporal-features-into-gbdt-core.ipynb",
+    "title": "Passing Learned History Summaries to Gradient Boosting",
+    "summary": "Learn history summaries on one group of customers, fit boosted trees on another, and compare them with raw months and hand-made summaries.",
+    "scope": "Uses 13,000 simulated customers, one pair of fields and one split; the ranking of the tables can change with another sample.",
+    "apis": [
+      "modeva_tfm.HeadModel",
+      "modeva_tfm.FixedHeads",
+      "modeva_tfm.SplitLedger",
+      "modeva_gbdt.FANOVAGBDTClassifier"
+    ]
+  },
+  {
+    "chapter": 6,
+    "chapterTitle": "Feature Learning from Event Histories",
+    "day": 3,
+    "lab": "06",
+    "path": "book/ch06/06-irregular-time-and-regression.ipynb",
+    "title": "Transactions That Arrive at Irregular Times",
+    "summary": "Predict spending in the last 24 hours with weights based on transaction position and then on elapsed time, and read the learned window.",
+    "scope": "Uses 6,000 simulated card histories with 20 transactions each and a target built from one time window; real targets may need several windows.",
+    "apis": [
+      "modeva_tfm.HeadRegressor"
+    ]
+  },
+  {
+    "chapter": 7,
+    "chapterTitle": "Generative Models for Event Sequences",
+    "day": 3,
+    "lab": "07",
+    "path": "book/ch07/07-transactions-to-tokens.ipynb",
+    "title": "Card Transactions as Tokens",
+    "summary": "Turn simulated card events into tokens and measure a count model against the exact next-token forecast.",
+    "scope": "Uses 12 events per customer and fewer bins than the book's 24-event study.",
+    "apis": []
+  },
+  {
+    "chapter": 7,
+    "chapterTitle": "Generative Models for Event Sequences",
+    "day": 3,
+    "lab": "08",
+    "path": "book/ch07/08-causal-attention.ipynb",
+    "title": "Causal Attention over Earlier Tokens",
+    "summary": "Compute one attention head by hand and test that no prediction reads a later token.",
+    "scope": "Examines an untrained two-block model on the first three events of two simulated customers.",
+    "apis": []
+  },
+  {
+    "chapter": 7,
+    "chapterTitle": "Generative Models for Event Sequences",
+    "day": 3,
+    "lab": "09",
+    "path": "book/ch07/09-train-and-check-gpt.ipynb",
+    "title": "Training a Small Generative Transformer",
+    "summary": "Train a small transformer on card histories and compare its loss by field with the exact forecast.",
+    "scope": "Trains a narrower model for fewer updates on shorter histories than the book's study.",
+    "apis": []
+  },
+  {
+    "chapter": 7,
+    "chapterTitle": "Generative Models for Event Sequences",
+    "day": 3,
+    "lab": "10",
+    "path": "book/ch07/10-generate-and-cache.ipynb",
+    "title": "Generating Card Histories and Reusing Past Work",
+    "summary": "Write the second half of card histories, check them against the planted rules, and reuse stored keys and values.",
+    "scope": "Writes six events after six real ones with a small model trained in the notebook.",
+    "apis": []
+  },
+  {
+    "chapter": 7,
+    "chapterTitle": "Generative Models for Event Sequences",
+    "day": 3,
+    "lab": "11",
+    "path": "book/ch07/11-fraud-gpt-against-heads.ipynb",
+    "title": "Fraud Scores from Learned Summaries and from a Generative Transformer",
+    "summary": "Compare fraud scores from learned summaries and a fine-tuned transformer, then swap two events to test the order.",
+    "scope": "Uses fewer customers, events and label draws than the book, and omits the pretrained tabular model.",
+    "apis": [
+      "modeva_tfm.HeadModel",
+      "modeva_gbdt.FANOVAGBDTClassifier"
+    ]
+  },
+  {
+    "chapter": 8,
+    "chapterTitle": "Weakness Detection and Repair",
+    "day": 4,
+    "lab": "01",
+    "path": "book/ch08/01-roles-and-baseline.ipynb",
+    "title": "Applicant Roles and a Baseline Credit Score",
+    "summary": "Give each applicant sample one job, then fit, calibrate and measure an additive credit score.",
+    "scope": "A five-field synthetic population and a 150-tree score replace the larger credit study, so the numbers differ from the book.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.SplitLedger",
+      "modeva_tfm.evaluation.ThresholdPolicy",
+      "modeva_tfm.evaluation.evaluate_decisions",
+      "modeva_tfm.evaluation.reliability_table"
+    ]
+  },
+  {
+    "chapter": 8,
+    "chapterTitle": "Weakness Detection and Repair",
+    "day": 4,
+    "lab": "02",
+    "path": "book/ch08/02-find-weak-regions.ipynb",
+    "title": "Finding a Weak Region and Confirming It",
+    "summary": "Search for a group of applicants with high loss, confirm it on new applicants and split its loss into noise and avoidable error.",
+    "scope": "A small kernel regression replaces the pretrained tabular model as the diagnostic, and regions are formed on its predicted loss instead of its hidden layer.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.WeaknessDetector",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 8,
+    "chapterTitle": "Weakness Detection and Repair",
+    "day": 4,
+    "lab": "03",
+    "path": "book/ch08/03-test-repairs.ipynb",
+    "title": "Testing a Model Repair with a Rule Fixed in Advance",
+    "summary": "Compare two challengers with the score in every region, correct for eight tests and check the verdict once on audit applicants.",
+    "scope": "A kernel classifier replaces the pretrained tabular challenger, and the regions come from a kernel diagnostic model.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.WeaknessDetector",
+      "modeva_tfm.RegionModelComparison",
+      "modeva_tfm.testing.KernelContextClassifier",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 9,
+    "chapterTitle": "Distribution Shift and Model Monitoring",
+    "day": 4,
+    "lab": "04",
+    "path": "book/ch09/04-measure-drift.ipynb",
+    "title": "Measuring Three Kinds of Drift",
+    "summary": "Apply field-by-field measures and a period classifier to covariate shift, label shift and concept drift.",
+    "scope": "Period regions are formed on a kernel classifier's period score instead of the hidden layer of a pretrained tabular model.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.CovariateShiftDetector",
+      "modeva_tfm.testing.KernelContextClassifier",
+      "modeva_tfm.weakness.PSIBins",
+      "modeva_tfm.weakness.psi_profiles"
+    ]
+  },
+  {
+    "chapter": 9,
+    "chapterTitle": "Distribution Shift and Model Monitoring",
+    "day": 4,
+    "lab": "05",
+    "path": "book/ch09/05-drift-damage.ipynb",
+    "title": "When Does Drift Damage the Score?",
+    "summary": "Stress a frozen score with four kinds of drift, then locate the excess loss that concept drift creates.",
+    "scope": "A kernel regression replaces the pretrained tabular model inside the excess-loss detector, and outcomes are available at once.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.ExcessLossDetector",
+      "modeva_tfm.evaluation.reliability_table",
+      "modeva_tfm.testing.KernelContextRegressor",
+      "modeva_tfm.weakness.PSIBins",
+      "modeva_tfm.weakness.psi_profiles"
+    ]
+  },
+  {
+    "chapter": 9,
+    "chapterTitle": "Distribution Shift and Model Monitoring",
+    "day": 4,
+    "lab": "06",
+    "path": "book/ch09/06-monitor-and-respond.ipynb",
+    "title": "Responding to Drift and Setting Alarm Thresholds",
+    "summary": "Match four responses to three kinds of drift, and calibrate a PSI alarm for a whole year of monthly looks.",
+    "scope": "Small synthetic cohorts and five repeated label samples are used; outcome delay is simulated as a fixed 12 months.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.LabelShiftCorrector",
+      "modeva_tfm.shift.DriftMonitor",
+      "modeva_tfm.shift.PSIMetric",
+      "modeva_tfm.shift.prior_odds_adjust"
+    ]
+  },
+  {
+    "chapter": 10,
+    "chapterTitle": "Fairness Assessment and Policy Evaluation",
+    "day": 4,
+    "lab": "07",
+    "path": "book/ch10/07-fairness-basics.ipynb",
+    "title": "The Adverse Impact Ratio and an Accurate Score",
+    "summary": "Compute approval-rate ratios, audit a credit score at several cut-offs and see how context weights change what a model is taught.",
+    "scope": "One synthetic group label tied to two fields stands in for real protected-class data, and the 0.9 limit is an exercise value, not a legal standard.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.FairContextClassifier",
+      "modeva_tfm.FANOVAClassifier",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 10,
+    "chapterTitle": "Fairness Assessment and Policy Evaluation",
+    "day": 4,
+    "lab": "08",
+    "path": "book/ch10/08-context-search.ipynb",
+    "title": "Searching for a Context That Narrows the Approval Gap",
+    "summary": "Fit an interpretable model on reweighted contexts and choose the most profitable policy that meets an approval-ratio requirement.",
+    "scope": "The functional ANOVA model is built on a small kernel regression instead of a pretrained tabular model, and it has no monotonicity constraints.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.FANOVAClassifier",
+      "modeva_tfm.FairContextClassifier",
+      "modeva_tfm.FairContextSearch",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.evaluation.pareto_front",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 10,
+    "chapterTitle": "Fairness Assessment and Policy Evaluation",
+    "day": 4,
+    "lab": "09",
+    "path": "book/ch10/09-confirm-under-drift.ipynb",
+    "title": "Confirming the Policy on New Applicants and under Drift",
+    "summary": "Redraw the context, score new applicants and audit the frozen policy under four kinds of drift, without changing it.",
+    "scope": "The search of Lab 08 is repeated inside the notebook because files do not carry over, and a kernel-based functional ANOVA replaces the pretrained model.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.FANOVAClassifier",
+      "modeva_tfm.FairContextClassifier",
+      "modeva_tfm.FairContextSearch",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.SplitLedger",
+      "modeva_tfm.testing.KernelContextRegressor"
+    ]
+  },
+  {
+    "chapter": 11,
+    "chapterTitle": "Classification by Prompting",
+    "day": 5,
+    "lab": "01",
+    "path": "book/ch11/01-pretrained-slm.ipynb",
+    "title": "Tokens and Next-Token Prediction in a Small Language Model",
+    "summary": "Learns byte-pair merges, trains a small language model on unlabeled text, and tests its next-token loss, its look-back property and its free-text answers.",
+    "scope": "A model of about one hundred thousand weights trained on synthetic text replaces the downloaded pretrained model, so its losses and answers describe this small model only.",
+    "apis": []
+  },
+  {
+    "chapter": 11,
+    "chapterTitle": "Classification by Prompting",
+    "day": 5,
+    "lab": "02",
+    "path": "book/ch11/02-complaint-data.ipynb",
+    "title": "Preparing Complaint Data for a Fair Test",
+    "summary": "Turns an unbalanced complaint stream into four dated, balanced sets and tests them for copies, near-copies and lost text.",
+    "scope": "A synthetic stream and sets about one tenth of the size used in the book, with copies and renamed products planted on purpose.",
+    "apis": [
+      "modeva_tfm.evaluation.SplitLedger"
+    ]
+  },
+  {
+    "chapter": 11,
+    "chapterTitle": "Classification by Prompting",
+    "day": 5,
+    "lab": "03",
+    "path": "book/ch11/03-prompted-baseline.ipynb",
+    "title": "A Prompted Baseline from Answer Probabilities",
+    "summary": "Reads eight product probabilities and the label mass at the answer position of a small language model, then studies its errors.",
+    "scope": "A small word-level language model trained in the notebook on synthetic text replaces the pretrained model, so the accuracy and bias shown are its own.",
+    "apis": []
+  },
+  {
+    "chapter": 11,
+    "chapterTitle": "Classification by Prompting",
+    "day": 5,
+    "lab": "03B",
+    "path": "book/ch11/03b-prompt-discovery.ipynb",
+    "title": "Prompt Optimization by Discovery",
+    "summary": "Runs a reflective and a blind prompt search with separate discovery, selection and assessment complaints, then measures the frozen choices once.",
+    "scope": "A small text model fitted in the notebook reads the prompts in place of a pretrained language model, and a rule-based program proposes the revisions; gains do not transfer to language models.",
+    "apis": [
+      "modeva_tfm.evaluation.SplitLedger",
+      "modeva_tfm.evaluation.TopClassPolicy",
+      "modeva_tfm.evaluation.compare_decisions",
+      "modeva_tfm.evaluation.evaluate_decisions",
+      "modeva_tfm.evaluation.referral_costs"
+    ]
+  },
+  {
+    "chapter": 11,
+    "chapterTitle": "Classification by Prompting",
+    "day": 5,
+    "lab": "04",
+    "path": "book/ch11/04-calibrated-decisions.ipynb",
+    "title": "Calibrated Decisions from Lettered Options",
+    "summary": "Reads lettered options in eight orders, removes letter and product preferences, calibrates the result, and compares the cost of acting with the cost of referral.",
+    "scope": "A fitted text model supplies the evidence, and letter and product preferences of known size are added to imitate a language model; the size of the gains is illustrative.",
+    "apis": [
+      "modeva_tfm.evaluation.TopClassPolicy",
+      "modeva_tfm.evaluation.compare_decisions",
+      "modeva_tfm.evaluation.evaluate_decisions",
+      "modeva_tfm.evaluation.expected_calibration_error",
+      "modeva_tfm.evaluation.referral_costs",
+      "modeva_tfm.evaluation.reliability_table"
+    ]
+  },
+  {
+    "chapter": 12,
+    "chapterTitle": "Language Model Fine-Tuning and Evaluation",
+    "day": 5,
+    "lab": "05",
+    "path": "book/ch12/05-sft-data.ipynb",
+    "title": "Count the Loss on the Answer Only",
+    "summary": "Build fine-tuning records for complaint classification and verify that only answer tokens teach the model.",
+    "scope": "Synthetic phrase-based complaints, six products and a two-block GPT pretrained in the notebook replace real complaints and a large pretrained model.",
+    "apis": []
+  },
+  {
+    "chapter": 12,
+    "chapterTitle": "Language Model Fine-Tuning and Evaluation",
+    "day": 5,
+    "lab": "06",
+    "path": "book/ch12/06-lora-sft.ipynb",
+    "title": "Train a Low-Rank Correction beside Frozen Weights",
+    "summary": "Fine-tune a small GPT to name the product in a complaint by training only LoRA adapters.",
+    "scope": "Rank-4 adapters on a two-block GPT with 1,200 synthetic complaints replace rank-8 adapters on a large pretrained model.",
+    "apis": []
+  },
+  {
+    "chapter": 12,
+    "chapterTitle": "Language Model Fine-Tuning and Evaluation",
+    "day": 5,
+    "lab": "07",
+    "path": "book/ch12/07-classifier-heads.ipynb",
+    "title": "Read the Product from the Hidden State",
+    "summary": "Compare a linear probe on a frozen GPT with joint training of its last block and a classification head.",
+    "scope": "A 64-number hidden state from a two-block GPT trained in the notebook replaces the much wider state of a large pretrained model.",
+    "apis": []
+  },
+  {
+    "chapter": 12,
+    "chapterTitle": "Language Model Fine-Tuning and Evaluation",
+    "day": 5,
+    "lab": "08",
+    "path": "book/ch12/08-evaluate-routes.ipynb",
+    "title": "Judge Every Route on Later Complaints",
+    "summary": "Calibrate four classification routes, compare them with paired intervals and refer uncertain complaints to a person.",
+    "scope": "Four routes are compared on a tiny GPT and synthetic complaints; the book's separate readout of the untrained model is omitted, and the near-copies are planted.",
+    "apis": []
+  },
+  {
+    "chapter": 12,
+    "chapterTitle": "Language Model Fine-Tuning and Evaluation",
+    "day": 5,
+    "lab": "09",
+    "path": "book/ch12/09-preference-dpo.ipynb",
+    "title": "Teach a Preference between Two Answers",
+    "summary": "Apply direct preference optimization to a fine-tuned GPT using its own most tempting wrong products.",
+    "scope": "A tiny GPT, 600 synthetic preference complaints and labels as the preference rule replace a large model and human judgements of free-form answers.",
+    "apis": []
+  },
+  {
+    "chapter": 13,
+    "chapterTitle": "Retrieval-Augmented Generation",
+    "day": 6,
+    "lab": "01",
+    "path": "book/ch13/01-customer-questions.ipynb",
+    "title": "Can the reply to a customer be defended?",
+    "summary": "Trace a customer decision through linked rules and compare replies written with and without those rules.",
+    "scope": "Uses an invented 26-sentence rule book and 15 replies written by hand for teaching instead of recorded model replies, so the counts show the checking method and say nothing about any model.",
+    "apis": [
+      "modeva_gms.harness.diagnosis.diagnose_answer"
+    ]
+  },
+  {
+    "chapter": 13,
+    "chapterTitle": "Retrieval-Augmented Generation",
+    "day": 6,
+    "lab": "02",
+    "path": "book/ch13/02-dense-retrieval.ipynb",
+    "title": "Finding the rules that a question needs",
+    "summary": "Fit small text embeddings, rank 26 rules by cosine and measure how many required rules reach the reader.",
+    "scope": "Fits 12-number embeddings by latent semantic analysis on a small text instead of using a pretrained sentence model, so the ranks illustrate dense search and do not predict the ranks of a larger model.",
+    "apis": [
+      "modeva_gms.harness.diagnosis.diagnose_answer"
+    ]
+  },
+  {
+    "chapter": 14,
+    "chapterTitle": "Ontologies and Structured Information Extraction",
+    "day": 6,
+    "lab": "03",
+    "path": "book/ch14/03-extraction-schema.ipynb",
+    "title": "Recording a rule with its condition and its source",
+    "summary": "Turn rule sentences into checked records with a vocabulary, conditions and exact quotations.",
+    "scope": "Uses an invented rule book, a vocabulary of 9 relations and six hand-written replies in place of recorded model output, and it imports finished records instead of also building a graph from raw text with a model.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.load_graph",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.graph_builder.coverage",
+      "modeva_gms.knowledge.graph_builder.triplets"
+    ]
+  },
+  {
+    "chapter": 14,
+    "chapterTitle": "Ontologies and Structured Information Extraction",
+    "day": 6,
+    "lab": "04",
+    "path": "book/ch14/04-prompt-discovery.ipynb",
+    "title": "Improving an extraction prompt by discovery",
+    "summary": "Revise an extraction prompt from its errors, keep failed revisions and test the choice once on reserved sentences.",
+    "scope": "A small rule-based program that obeys only the instructions it finds in the prompt stands in for a language model, with 12 discovery and 6 reserved sentences; the scores are computed here but do not predict how any language model would respond.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.graph_builder.coverage"
+    ]
+  },
+  {
+    "chapter": 14,
+    "chapterTitle": "Ontologies and Structured Information Extraction",
+    "day": 6,
+    "lab": "05",
+    "path": "book/ch14/05-statement-review.ipynb",
+    "title": "Reviewing extracted rules before they are used",
+    "summary": "Review draft statements against their sentences, record verdicts and correct the faulty ones in a new version.",
+    "scope": "Uses an invented rule book and seven drafts written by hand, most of them deliberately faulty, instead of a model's graph; the verdicts were prepared for teaching and no expert reviewed them.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.load_graph",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.graph_builder.triplets",
+      "modeva_gms.knowledge.graph_builder.coverage",
+      "modeva_gms.knowledge.assertions.audit_assertion_store",
+      "modeva_gms.discovery.ontodisc.assertions.review_assertion_store"
+    ]
+  },
+  {
+    "chapter": 15,
+    "chapterTitle": "Knowledge Graph Construction and Retrieval",
+    "day": 6,
+    "lab": "06",
+    "path": "book/ch15/06-building-the-graph.ipynb",
+    "title": "Building a graph of bank rules that remembers its sources",
+    "summary": "Store bank rules as sourced statements, follow a citation, review a wrong reading and build statements from raw text.",
+    "scope": "Ten invented rules and extractor replies written by hand replace the full rule set and recorded model extractions, so no extraction error rate is measured.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.load_graph",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.graph_builder.coverage",
+      "modeva_gms.knowledge.graph_builder.build_graph",
+      "modeva_gms.knowledge.legacy_graph.project_legacy_graph",
+      "modeva_gms.discovery.ontodisc.assertions.review_assertion_store"
+    ]
+  },
+  {
+    "chapter": 15,
+    "chapterTitle": "Knowledge Graph Construction and Retrieval",
+    "day": 6,
+    "lab": "07",
+    "path": "book/ch15/07-retrieval-comparison.ipynb",
+    "title": "Finding the rules for a dispute: similar words or linked rules?",
+    "summary": "Compare dense and graph retrieval at equal length and separate missing evidence from a reader's error.",
+    "scope": "Nine questions over 22 invented rules use small vectors fitted on those rules instead of a pretrained embedding model, and the two replies are written by hand.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.evidence.trace_evidence",
+      "modeva_gms.harness.diagnosis.diagnose_answer"
+    ]
+  },
+  {
+    "chapter": 16,
+    "chapterTitle": "Logical Verification of Claims",
+    "day": 6,
+    "lab": "08",
+    "path": "book/ch16/08-answer-verification.ipynb",
+    "title": "Checking a debit card reply with a rule solver",
+    "summary": "Prove the most a customer can owe and let the verifier accept, correct or send a reply to a person.",
+    "scope": "Two invented rules and readings written by hand replace the full rule pack and a live language model, so the lab shows how decisions are made and not how well a model reads.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.discovery.ontodisc.assertions.review_assertion_store",
+      "modeva_gms.knowledge.rules.load_schema",
+      "modeva_gms.knowledge.rules.parse_rule",
+      "modeva_gms.knowledge.rules.render_rule",
+      "modeva_gms.knowledge.rules.maximize",
+      "modeva_gms.knowledge.rules.run_gates",
+      "modeva_gms.knowledge.rules.build_rules_document",
+      "modeva_gms.knowledge.verification.evidence_from_store",
+      "modeva_gms.knowledge.verification.RuleGroundedVerifier"
+    ]
+  },
+  {
+    "chapter": 17,
+    "chapterTitle": "Geometric Memory and Calibration",
+    "day": 6,
+    "lab": "09",
+    "path": "book/ch17/09-geometric-memory.ipynb",
+    "title": "What a geometric memory learns about a liability limit",
+    "summary": "Train a cap memory on bank rules, calibrate its cutoff and examine plausibility, holonomy and tension.",
+    "scope": "A memory of 66 invented triplets is trained for 200 rounds with two random starts, without the long convergence study, so its thresholds apply only to this exercise.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.legacy_graph.project_legacy_graph",
+      "modeva_gms.knowledge.legacy_graph.train_legacy_graph",
+      "modeva_gms.core.config.GeometryConfig",
+      "modeva_gms.knowledge.config.DocGMSConfig",
+      "modeva_gms.discovery.ontodisc.gms_calibration.plausibility",
+      "modeva_gms.knowledge.rag.eval.score_accept_at_threshold"
+    ]
+  },
+  {
+    "chapter": 18,
+    "chapterTitle": "Experimental Design and Adversarial Testing",
+    "day": 7,
+    "lab": "01",
+    "path": "book/ch18/01-test-scenarios.ipynb",
+    "title": "Generating Test Questions from a Graph",
+    "summary": "Generate question candidates from a small rule graph, recalculate their answers, and review them against the source sentences.",
+    "scope": "Ten invented rule sentences with hand-entered triplets replace the larger course graph, so counts are small and the author is the only reviewer.",
+    "apis": [
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_gms.knowledge.legacy_graph.project_legacy_graph",
+      "modeva_gms.benchmark.graph.DocumentGraph",
+      "modeva_gms.harness.suite.Catalog.load",
+      "modeva_gms.harness.suite.resolve",
+      "modeva_gms.harness.suite.CatalogBaseSource",
+      "modeva_gms.harness.suite.UserBaseSource",
+      "modeva_gms.knowledge.evidence.trace_evidence"
+    ]
+  },
+  {
+    "chapter": 18,
+    "chapterTitle": "Experimental Design and Adversarial Testing",
+    "day": 7,
+    "lab": "02",
+    "path": "book/ch18/02-experimental-design.ipynb",
+    "title": "Designing and Writing Question Variants",
+    "summary": "Plan a two-factor wording experiment, write and review the variants, and count the controlled pairs that remain.",
+    "scope": "Hand-written replies stand in for the language model that writes variants, so the faults shown are examples and not measured model behavior.",
+    "apis": [
+      "modeva_gms.harness.graphdoe.FactorLoader",
+      "modeva_gms.harness.graphdoe.DesignMatrix",
+      "modeva_gms.harness.graphdoe.materialize_cases",
+      "modeva_gms.harness.graphdoe.paired_effects",
+      "modeva_gms.harness.graphdoe.design",
+      "modeva_gms.harness.suite.FactorSpec",
+      "modeva_gms.harness.suite.ResolvedSuite",
+      "modeva_gms.harness.suite.UserBaseSource",
+      "modeva_gms.harness.suite.compose"
+    ]
+  },
+  {
+    "chapter": 18,
+    "chapterTitle": "Experimental Design and Adversarial Testing",
+    "day": 7,
+    "lab": "03",
+    "path": "book/ch18/03-failure-analysis.ipynb",
+    "title": "Testing a Dense Retrieval System and Locating Failures",
+    "summary": "Grade the answers of a small retrieval system, locate the first faulty stage, compare controlled pairs, and retest one repair.",
+    "scope": "A fitted TF-IDF and SVD search and a rule-based extractive reader replace the neural encoder and language model, and grades come from fixed phrases.",
+    "apis": [
+      "modeva_gms.harness.graphdoe.materialize_cases",
+      "modeva_gms.harness.graphdoe.paired_effects",
+      "modeva_gms.harness.diagnosis.diagnose_answer"
+    ]
+  },
+  {
+    "chapter": 18,
+    "chapterTitle": "Experimental Design and Adversarial Testing",
+    "day": 7,
+    "lab": "04",
+    "path": "book/ch18/04-adversarial-testing.ipynb",
+    "title": "Adversarial Testing with Matched Controls",
+    "summary": "Attack a small retrieval system with traps, distractors and pressure in one or two messages, then confirm and repair a weakness.",
+    "scope": "Hand-written attacks and a trained word-overlap reader replace the two language models, so resistance rates do not describe any language model.",
+    "apis": [
+      "modeva_gms.harness.graphdoe.materialize_cases",
+      "modeva_gms.harness.diagnosis.diagnose_answer"
+    ]
+  },
+  {
+    "chapter": 19,
+    "chapterTitle": "The Discovery Loop for Governed Agents",
+    "day": 7,
+    "lab": "05",
+    "path": "book/ch19/05-champion-and-recipe.ipynb",
+    "title": "The Champion and the Recipe",
+    "summary": "Measure a credit model's profit and approval ratio, find the region behind its errors, and define what a search may change.",
+    "scope": "Uses a synthetic population and a boosted additive model, so the figures differ from the full study.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.evaluation.ThresholdPolicy",
+      "modeva_tfm.evaluation.calibration_gap",
+      "modeva_tfm.evaluation.evaluate_decisions"
+    ]
+  },
+  {
+    "chapter": 19,
+    "chapterTitle": "The Discovery Loop for Governed Agents",
+    "day": 7,
+    "lab": "06",
+    "path": "book/ch19/06-policy-graph-and-rules.ipynb",
+    "title": "From Policy Text to Rules the Search Must Obey",
+    "summary": "Turn a bank policy into a reviewed statement graph and exact rules, then test credit plans against them.",
+    "scope": "Uses a short fictional policy and extracted statements written by the author in place of a language model's output.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_gms.discovery.ontodisc.assertions.review_assertion_store",
+      "modeva_gms.knowledge.graph_builder.coverage",
+      "modeva_gms.knowledge.graph_builder.edges",
+      "modeva_gms.knowledge.graph_builder.import_statements",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.evaluation.calibration_gap"
+    ]
+  },
+  {
+    "chapter": 19,
+    "chapterTitle": "The Discovery Loop for Governed Agents",
+    "day": 7,
+    "lab": "07",
+    "path": "book/ch19/07-one-round-of-the-loop.ipynb",
+    "title": "One Round of the Search Loop",
+    "summary": "Score credit plans over five scenarios, draw a parent by coverage and run a random proposer under fixed rules.",
+    "scope": "Uses a smaller set of controls and a boosted additive model on synthetic applicants.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.evaluation.calibration_gap"
+    ]
+  },
+  {
+    "chapter": 19,
+    "chapterTitle": "The Discovery Loop for Governed Agents",
+    "day": 7,
+    "lab": "08",
+    "path": "book/ch19/08-qwen4-proposer.ipynb",
+    "title": "A Language Model as the Proposer",
+    "summary": "Give a proposer the measured evidence, check the numbers it cites and test one of its claims by measurement.",
+    "scope": "The replies are illustrative text written by the author and no language model is run, so the lab shows the procedure and not a model's skill.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.evaluation.calibration_gap"
+    ]
+  },
+  {
+    "chapter": 19,
+    "chapterTitle": "The Discovery Loop for Governed Agents",
+    "day": 7,
+    "lab": "09",
+    "path": "book/ch19/09-bayesian-optimization.ipynb",
+    "title": "Bayesian Optimization of the Credit Recipe",
+    "summary": "Work one optimizer step by hand, then let it search credit recipes from scores alone.",
+    "scope": "Uses a compact tree-structured Parzen estimator that treats controls separately, in place of a full optimization library.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.evaluation.calibration_gap"
+    ]
+  },
+  {
+    "chapter": 20,
+    "chapterTitle": "Independent Evaluation and Authorization of Actions",
+    "day": 7,
+    "lab": "10",
+    "path": "book/ch20/10-what-the-model-adds.ipynb",
+    "title": "What Domain Knowledge Adds to a Search",
+    "summary": "Compare six ways of proposing credit recipes over repeated runs, with a binomial check and a profit and fairness frontier.",
+    "scope": "A scripted analyst written by the author stands in for the language model, so the results describe the script and not any model.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.evaluation.calibration_gap",
+      "modeva_tfm.evaluation.dominance_counts",
+      "modeva_tfm.evaluation.pareto_front"
+    ]
+  },
+  {
+    "chapter": 20,
+    "chapterTitle": "Independent Evaluation and Authorization of Actions",
+    "day": 7,
+    "lab": "11",
+    "path": "book/ch20/11-confirm-and-launch.ipynb",
+    "title": "Confirm a Credit Model and Authorize Its Launch",
+    "summary": "Test a selected credit plan on new applicants, issue one certificate and allow, deny or escalate its launch.",
+    "scope": "The permission check is a small in-memory teaching version, not a production control, and the new applicants are simulated.",
+    "apis": [
+      "modeva_gbdt.FANOVAGBDTClassifier",
+      "modeva_tfm.FairnessAuditor",
+      "modeva_tfm.evaluation.calibration_gap"
+    ]
+  }
+]

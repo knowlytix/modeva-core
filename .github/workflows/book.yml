@@ -1,0 +1,77 @@
+name: Book
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "book/**"
+      - "README.md"
+      - ".github/scripts/check_book.py"
+      - ".github/workflows/book.yml"
+  pull_request:
+    paths:
+      - "book/**"
+      - "README.md"
+      - ".github/scripts/check_book.py"
+      - ".github/workflows/book.yml"
+  schedule:
+    # Once a month, to find new dependency releases that break a lab.
+    - cron: "43 6 5 * *"
+  workflow_dispatch:
+
+# The notebooks need no secrets. Each job receives a read-only token.
+permissions: {}
+
+concurrency:
+  group: book-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check files and links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      - run: |
+          python -m pip install --only-binary :all: nbformat==5.11.1
+      - run: python -I .github/scripts/check_book.py check
+
+  run:
+    name: Run chapters ${{ matrix.chapters }}
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Four groups of 15 to 20 notebooks.
+        chapters: ["1-4", "5-8", "9-12", "13-20"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      # The CPU build of PyTorch comes first, so that MoDeVa Core does not download the CUDA build.
+      - name: Install the packages once for all notebooks
+        run: |
+          python -m pip install --only-binary :all: nbformat==5.11.1 nbclient==0.11.0 ipykernel==7.4.0
+          python -m pip install --only-binary :all: --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+          python -m pip install --only-binary :all: modeva-core==0.1.0 xgboost==3.5.0 z3-solver==5.5.0.0
+          python -m pip check
+      - name: Run each notebook in a new kernel
+        env:
+          CHAPTERS: ${{ matrix.chapters }}
+          OMP_NUM_THREADS: "2"
+        run: python -I .github/scripts/check_book.py run --chapters "$CHAPTERS" --jobs 2

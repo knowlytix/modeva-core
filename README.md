@@ -33,6 +33,10 @@ python examples/check_installation.py
 
 For installation directly from GitHub, use `python -m pip install -r requirements.txt`. The [requirements file](requirements.txt) gives the release URL and SHA-256 digest for each wheel. Pip resolves other dependencies separately. The [installation guide](docs/installation.md) also covers local wheel files and optional dependencies.
 
+## Book companion
+
+The [book companion](book/README.md) has 68 notebooks arranged by chapter for *Statistical Learning, Language Models, and Governed Agents* by Agus Sudjianto.
+
 ## Examples
 
 Each example uses synthetic data and runs without provider credentials or a model download.
