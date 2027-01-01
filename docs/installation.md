@@ -9,6 +9,10 @@ python -c "import sys, platform; print(sys.implementation.name, sys.version, pla
 getconf GNU_LIBC_VERSION
 ```
 
+## Interpreter compatibility
+
+The x86-64 Linux build excludes Python 3.13.5 because the system interpreter on one AMD workstation crashed during garbage collection. The same wheel passed on CPython 3.13.18 with ROCm. Use 3.12 or 3.13.18 for x86-64. Create a new environment instead of changing the operating system's Python.
+
 ## A new Python environment
 
 Core and Pro share Python import names. Use a separate environment for each edition. From the root of this repository, run the following commands.
@@ -25,7 +29,7 @@ The requirements file selects the three matching Linux wheels and the umbrella p
 
 ## Local wheel files
 
-Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following commands also work if you downloaded all 13 wheels.
+Download the [release wheels](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux-r2) into a new directory named `wheels` in the repository root. Choose the universal `modeva_core` wheel and three matching native wheels with the same Python and platform tags. For example, a Linux ARM64 machine with CPython 3.12 needs `cp312` and `aarch64`. The following commands also work if you downloaded all 13 wheels.
 
 ```bash
 (cd wheels && sha256sum --check --ignore-missing ../SHA256SUMS)

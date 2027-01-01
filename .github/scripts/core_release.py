@@ -73,13 +73,16 @@ def parse_name(filename):
     """Return (project, python tag, platform key, raw platform tag)."""
     if filename == UMBRELLA_FILE:
         return UMBRELLA, "py3", "any", "any"
-    match = re.fullmatch(r"([a-z_]+)-([0-9.]+)-(cp\d+)-(cp\d+)-([a-z0-9_.]+)\.whl", filename)
+    match = re.fullmatch(r"([a-z_]+)-([0-9.]+)-(?:1-)?(cp\d+)-(cp\d+)-([a-z0-9_.]+)\.whl", filename)
     require(match, f"unexpected file name {filename!r}")
     project = match[1].replace("_", "-")
     require(project in NATIVE and match[1] == project.replace("-", "_"), f"unexpected project in {filename}")
     require(match[2] == NATIVE[project], f"unexpected version in {filename}")
     require(match[3] == match[4] and match[3] in PYTHONS, f"unexpected Python or ABI tag in {filename}")
-    return project, match[3], platform_key(match[5]), match[5]
+    platform = platform_key(match[5])
+    revised = match[3] == "cp313" and platform == "manylinux_2_28_x86_64"
+    require(("-1-cp313-" in filename) == revised, f"unexpected build tag in {filename}")
+    return project, match[3], platform, match[5]
 
 
 def load_manifest(path):
@@ -93,12 +96,12 @@ def load_manifest(path):
         seen.add(key)
         files[name] = digest
     native = EXPECTED
-    if Path(path).parent.name == "core-0.1.0-linux":
+    if Path(path).parent.name == "core-0.1.0-linux-r2":
         native = {key for key in EXPECTED if key[2] != "win_amd64"}
     expected = native | {(UMBRELLA, "py3", "any")}
     require(seen == expected, f"manifest lacks {sorted(expected - seen)}")
     require(len(set(files.values())) == len(files), "manifest repeats a digest")
-    baseline = Path(path).parent.parent / "core-0.1.0-linux" / "SHA256SUMS"
+    baseline = Path(path).parent.parent / "core-0.1.0-linux-r2" / "SHA256SUMS"
     if Path(path).parent.name == "core-0.1.0" and baseline.exists():
         for name, digest in load_manifest(baseline).items():
             require(files.get(name) == digest, f"{name} differs from the Linux release")
@@ -129,7 +132,7 @@ def check_record(archive, names, record):
         require(digest == f"sha256={actual}" and size == str(len(data)), f"RECORD entry for {name} is wrong")
 
 
-def check_metadata(raw, project, python):
+def check_metadata(raw, project, python, platform):
     from packaging.metadata import Metadata
 
     try:
@@ -143,6 +146,9 @@ def check_metadata(raw, project, python):
     require(meta.requires_python, "Requires-Python is missing")
     for minor in ("12", "13") if python == "py3" else (python[3:],):
         require(meta.requires_python.contains(f"3.{minor}.0"), f"Requires-Python excludes 3.{minor}")
+    if python == "cp313" and platform == "manylinux_2_28_x86_64":
+        require(not meta.requires_python.contains("3.13.5"), "unsafe CPython 3.13.5 x86-64 wheel")
+        require(meta.requires_python.contains("3.13.18"), "CPython 3.13.18 must remain supported")
     requirements = meta.requires_dist or []
     require(not any(r.url for r in requirements), "direct URL dependency present")
     if project == UMBRELLA:
@@ -215,13 +221,15 @@ def check_wheel(path, repo):
         check_record(archive, names, f"{info}/RECORD")
 
         wheel = BytesParser().parsebytes(archive.read(f"{info}/WHEEL"))
+        expected_build = "1" if "-1-cp313-" in path.name else None
+        require(wheel["Build"] == expected_build, "WHEEL build number differs from the file name")
         purelib = "true" if project == UMBRELLA else "false"
         require((wheel["Root-Is-Purelib"] or "").lower() == purelib, "Root-Is-Purelib is wrong")
         abi = "none" if project == UMBRELLA else python
         tags = sorted(f"{python}-{abi}-{part}" for part in raw_platform.split("."))
         require(sorted(wheel.get_all("Tag", [])) == tags, "WHEEL tags differ from the file name")
 
-        check_metadata(archive.read(f"{info}/METADATA"), project, python)
+        check_metadata(archive.read(f"{info}/METADATA"), project, python, platform)
 
         if project == UMBRELLA:
             for name in ("LICENSE.md", "LICENSE-APACHE", "NOTICE"):

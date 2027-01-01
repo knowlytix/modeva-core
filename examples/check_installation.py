@@ -11,6 +11,8 @@ def main():
     if (sys.implementation.name != "cpython" or sys.version_info[:2] not in {(3, 12), (3, 13)}
             or target not in {("linux", "aarch64"), ("linux", "x86_64"), ("win32", "amd64")}):
         raise SystemExit("Use CPython 3.12 or 3.13 on a platform listed in the release.")
+    if target == ("linux", "x86_64") and sys.version_info[:3] == (3, 13, 5):
+        raise SystemExit("Use CPython 3.12 or 3.13.18 on Linux x86-64.")
     if version("modeva-core") != "0.1.0":
         raise SystemExit("Expected modeva-core 0.1.0.")
     versions = {

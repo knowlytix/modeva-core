@@ -6,8 +6,8 @@ on:
       release:
         description: Choose the release with the reviewed wheel manifest.
         type: choice
-        options: [core-0.1.0-linux, core-0.1.0]
-        default: core-0.1.0-linux
+        options: [core-0.1.0-linux-r2, core-0.1.0]
+        default: core-0.1.0-linux-r2
         required: true
       environment:
         description: Package index. PyPI requires a verified TestPyPI release.
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MANIFEST: releases/${{ inputs.release == 'core-0.1.0-linux' && 'core-0.1.0-linux' || 'core-0.1.0' }}/SHA256SUMS
+  MANIFEST: releases/${{ inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}/SHA256SUMS
 
 jobs:
   validate:
@@ -49,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.release == 'core-0.1.0-linux' && 'core-0.1.0-linux' || 'core-0.1.0' }}
+          TAG: ${{ inputs.release == 'core-0.1.0-linux-r2' && 'core-0.1.0-linux-r2' || 'core-0.1.0' }}
         run: |
           set -euo pipefail
           script=.github/scripts/core_release.py

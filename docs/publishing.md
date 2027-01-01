@@ -35,14 +35,16 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
 
    | Tag | Targets | Total files including the umbrella |
    |---|---|---|
-   | `core-0.1.0-linux` | Linux ARM64 and x86-64 | 13 |
+   | `core-0.1.0-linux-r2` | Linux ARM64 and x86-64 | 13 |
    | `core-0.1.0` | Linux ARM64, Linux x86-64 and Windows x86-64 | 19 |
+
+   The CPython 3.13 Linux x86-64 wheels carry build number 1. For those three files, specify `Requires-Python: >=3.12,!=3.13.5,<3.14` and repack with `wheel pack --build-number 1`. Verify the compiled extensions match the audited binaries.
 
    When adding Windows, reuse every file from the Linux release. The validator checks each file against the earlier digest.
 3. Run these commands from the repository root with Python 3.12 or later, where `WHEELS` is the absolute path of that directory.
 
    ```bash
-   TAG=core-0.1.0-linux
+   TAG=core-0.1.0-linux-r2
    mkdir -p "releases/$TAG"
    (cd "$WHEELS" && sha256sum -- *.whl) > "releases/$TAG/SHA256SUMS"
    python -m pip install twine==7.0.0 packaging==26.4

@@ -1,8 +1,10 @@
 # Release history
 
-## [core-0.1.0-linux](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux)
+## [core-0.1.0-linux-r2](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0-linux-r2)
 
-The `modeva-core` metapackage installs TFM 0.1.3, GBDT 0.1.7 and GMS 0.1.5. Each compiled package has four Linux wheels for ARM64 and x86-64 on CPython 3.12 and 3.13. Core edition limits and licenses carry over from the preview. See the [release checksums](releases/core-0.1.0-linux/SHA256SUMS).
+Revision 2 adds an installer check for Linux x86-64. CPython 3.13.5 is excluded on this platform after an import failure. The compiled binaries are unchanged.
+
+The `modeva-core` metapackage installs TFM 0.1.3, GBDT 0.1.7 and GMS 0.1.5. Each compiled package has four Linux wheels for ARM64 and x86-64 on CPython 3.12 and 3.13. Core edition limits and licenses carry over from the preview. See the [release checksums](releases/core-0.1.0-linux-r2/SHA256SUMS).
 
 ## [core-2026.12.31](https://github.com/knowlytix/modeva-core/releases/tag/core-2026.12.31)
 
