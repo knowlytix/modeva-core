@@ -109,12 +109,14 @@ TFM 0.1.4 is released without the other packages. `modeva-core` 0.1.0.post1 requ
 ```bash
 python3.12 -m venv .venv-tfm
 source .venv-tfm/bin/activate
-python -m pip install -r releases/tfm-core-0.1.4/requirements.txt
+python -m pip install modeva-tfm-core==0.1.4
 python -m pip check
 python examples/tfm/context_evidence.py
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv-tfm` and use `.\.venv-tfm\Scripts\python.exe` in place of `python`. The [requirements file](../releases/tfm-core-0.1.4/requirements.txt) selects one of eight wheels from the [GitHub release](https://github.com/knowlytix/modeva-core/releases/tag/tfm-core-0.1.4) and checks its SHA-256 digest. Dependencies come from PyPI.
+On Windows, create the environment with `py -3.12 -m venv .venv-tfm` and use `.\.venv-tfm\Scripts\python.exe` in place of `python`.
+
+To install the wheel from GitHub, use `python -m pip install -r releases/tfm-core-0.1.4/requirements.txt`. The [requirements file](../releases/tfm-core-0.1.4/requirements.txt) selects one of eight wheels from the [GitHub release](https://github.com/knowlytix/modeva-core/releases/tag/tfm-core-0.1.4) and checks its SHA-256 digest. Dependencies come from PyPI.
 
 To add an optional backend to this environment, keep the version pin. For GPU work, install the matching PyTorch build first.
 
