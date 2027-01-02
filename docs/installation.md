@@ -102,6 +102,28 @@ python examples/check_installation.py
 
 On a Mac with all 25 wheels, use `(cd wheels && shasum -a 256 -c ../SHA256SUMS)` for the checksum step. Pip may still download dependencies. For an offline installation, first populate a separate local wheel directory with all dependencies for your platform and use `--no-index --find-links=/path/to/dependencies` with the install command.
 
+## TFM 0.1.4
+
+TFM 0.1.4 is released without the other packages. `modeva-core` 0.1.0.post1 requires TFM 0.1.3.post1, so create a new environment that does not contain `modeva-core`. From the root of this repository on Linux or macOS, run the following commands.
+
+```bash
+python3.12 -m venv .venv-tfm
+source .venv-tfm/bin/activate
+python -m pip install -r releases/tfm-core-0.1.4/requirements.txt
+python -m pip check
+python examples/tfm/context_evidence.py
+```
+
+On Windows, create the environment with `py -3.12 -m venv .venv-tfm` and use `.\.venv-tfm\Scripts\python.exe` in place of `python`. The [requirements file](../releases/tfm-core-0.1.4/requirements.txt) selects one of eight wheels from the [GitHub release](https://github.com/knowlytix/modeva-core/releases/tag/tfm-core-0.1.4) and checks its SHA-256 digest. Dependencies come from PyPI.
+
+To add an optional backend to this environment, keep the version pin. For GPU work, install the matching PyTorch build first.
+
+```bash
+python -m pip install "modeva-tfm-core[kumo]==0.1.4"
+```
+
+The [TFM reference](https://knowlytix.ai/docs/tfm/) describes the package.
+
 ## Individual packages
 
 Use `python -m pip install` followed by a distribution name below. GBDT also installs TFM. The installation check expects the umbrella package and all three native packages.

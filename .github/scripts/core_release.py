@@ -32,6 +32,7 @@ VERSIONS = {**NATIVE, UMBRELLA: "0.1.0"}
 UMBRELLA_FILE = "modeva_core-0.1.0-py3-none-any.whl"
 PYTHONS = ("cp312", "cp313")
 MACOS = "macosx_15_0_arm64"
+TFM_RELEASE = "tfm-core-0.1.4"  # eight wheels of one package, without the umbrella
 PLATFORMS = ("manylinux_2_28_x86_64", "manylinux_2_28_aarch64", "win_amd64")
 EXPECTED = {(n, p, t) for n in NATIVE for p in PYTHONS for t in PLATFORMS}
 
@@ -81,8 +82,8 @@ def parse_name(filename):
     require(match[2] == NATIVE[project], f"unexpected version in {filename}")
     require(match[3] == match[4] and match[3] in PYTHONS, f"unexpected Python or ABI tag in {filename}")
     platform = platform_key(match[5])
-    revised = match[3] == "cp313" and platform == "manylinux_2_28_x86_64"
-    require(("-1-cp313-" in filename) == revised, f"unexpected build tag in {filename}")
+    revised = UMBRELLA in VERSIONS and match[3] == "cp313" and platform == "manylinux_2_28_x86_64"
+    require((f"-1-{match[3]}-" in filename) == revised, f"unexpected build tag in {filename}")
     return project, match[3], platform, match[5]
 
 
@@ -96,12 +97,12 @@ def load_manifest(path):
         require(key not in seen, f"duplicate manifest entry for {key}")
         seen.add(key)
         files[name] = digest
-    native = EXPECTED
-    if Path(path).parent.name == "core-0.1.0.post1-r2":
+    native = {key for key in EXPECTED if key[0] in NATIVE}
+    if Path(path).parent.name in ("core-0.1.0.post1-r2", TFM_RELEASE):
         native = native | {(n, p, MACOS) for n in NATIVE for p in PYTHONS}
     if Path(path).parent.name == "core-0.1.0-linux-r2":
         native = {key for key in EXPECTED if key[2] != "win_amd64"}
-    expected = native | {(UMBRELLA, "py3", "any")}
+    expected = native | ({(UMBRELLA, "py3", "any")} if UMBRELLA in VERSIONS else set())
     require(seen == expected, f"manifest lacks {sorted(expected - seen)}, extra {sorted(seen - expected)}")
     require(len(set(files.values())) == len(files), "manifest repeats a digest")
     baseline = Path(path).parent.parent / "core-0.1.0-linux-r2" / "SHA256SUMS"
@@ -153,7 +154,7 @@ def check_metadata(raw, project, python, platform):
     require(meta.requires_python, "Requires-Python is missing")
     for minor in ("12", "13") if python == "py3" else (python[3:],):
         require(meta.requires_python.contains(f"3.{minor}.0"), f"Requires-Python excludes 3.{minor}")
-    if VERSIONS[project].endswith(".post1"):
+    if VERSIONS[project].endswith(".post1") or UMBRELLA not in VERSIONS:
         require(not meta.requires_python.contains("3.13.5"), "3.13.5 is excluded on every platform")
         require(meta.requires_python.contains("3.13.18"), "CPython 3.13.18 must remain supported")
         require("## System requirements" in (meta.description or ""), "missing system requirements")
@@ -319,6 +320,10 @@ def main():
         NATIVE = {key: value + ".post1" for key, value in NATIVE.items()}
         VERSIONS = {**NATIVE, UMBRELLA: "0.1.0.post1"}
         UMBRELLA_FILE = "modeva_core-0.1.0.post1-py3-none-any.whl"
+    elif Path(args.manifest).parent.name == TFM_RELEASE:
+        NATIVE = {"modeva-tfm-core": "0.1.4"}
+        VERSIONS = NATIVE
+        UMBRELLA_FILE = None
     try:
         manifest = load_manifest(args.manifest)
         if args.command == "names":

@@ -1,0 +1,77 @@
+name: Check TFM installation
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source of the TFM 0.1.4 wheels
+        type: choice
+        options: [github, testpypi, pypi]
+        required: true
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+      VERSION: "0.1.4"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Download the wheel for this system
+        env:
+          SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir wheels
+          python -m pip install --upgrade pip
+          options=(--no-index --find-links assets)
+          case "$SOURCE" in
+            github) gh release download "tfm-core-$VERSION" --pattern '*.whl' --dir assets ;;
+            testpypi) options=(--index-url https://test.pypi.org/simple/) ;;
+            pypi) options=(--index-url https://pypi.org/simple/) ;;
+          esac
+          python -m pip download --no-cache-dir "${options[@]}" --no-deps --only-binary=:all: -d wheels "modeva-tfm-core==$VERSION"
+      - name: Compare the wheel with the manifest
+        run: |
+          python -I - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          manifest = Path(f"releases/tfm-core-{os.environ['VERSION']}/SHA256SUMS").read_text("ascii")
+          expected = {name: digest for digest, name in (line.split() for line in manifest.splitlines())}
+          (wheel,) = Path("wheels").iterdir()
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == expected[wheel.name], wheel.name
+          print("ok ", wheel.name)
+          PY
+      - name: Install the wheel and run the CPU checks
+        run: |
+          set -euo pipefail
+          python -m pip install wheels/*.whl
+          python -m pip check
+          python -I .github/scripts/check_tfm_install.py "$VERSION"
+          python -I examples/tfm/decisions.py
+          python -I examples/tfm/context_evidence.py
+      - name: Install from the published requirements file
+        if: inputs.source == 'github'
+        run: |
+          set -euo pipefail
+          python -m pip uninstall -y modeva-tfm-core
+          python -m pip install --no-cache-dir -r "releases/tfm-core-$VERSION/requirements.txt"
+          python -I .github/scripts/check_tfm_install.py "$VERSION"

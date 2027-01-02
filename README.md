@@ -33,6 +33,10 @@ python examples/check_installation.py
 
 For installation directly from GitHub, use `python -m pip install -r requirements.txt`. The [requirements file](requirements.txt) gives the release URL and SHA-256 digest for each wheel. Pip resolves other dependencies separately. The [installation guide](docs/installation.md) also covers local wheel files and optional dependencies.
 
+### TFM 0.1.4
+
+TFM 0.1.4 is released separately and adds [context evidence](docs/context-evidence.md), which measures how each labelled context record changes one prediction. The `modeva-core` bundle still installs TFM 0.1.3.post1. Use a new environment without the bundle and follow the [TFM 0.1.4 instructions](docs/installation.md#tfm-014).
+
 ## Book companions
 
 Agus Sudjianto’s two books use banking examples to study how models are built, tested and put into service. The public notebooks use synthetic data. Each chapter has links to the notebooks on GitHub and in Google Colab.

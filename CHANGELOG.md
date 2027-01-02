@@ -1,5 +1,9 @@
 # Release history
 
+## [tfm-core-0.1.4](https://github.com/knowlytix/modeva-core/releases/tag/tfm-core-0.1.4)
+
+TFM 0.1.4 adds `ContextEvidenceExplainer` and `compare_context_evidence`. They measure how labelled context records change one score, test groups of records and compare results across contexts. The [guide](docs/context-evidence.md) explains the calls and their limits. The release has eight wheels for CPython 3.12 and 3.13 on Linux ARM64, Linux x86-64, Windows x64 and macOS 15 on Apple Silicon. Python 3.13.5 is excluded. The `modeva-core` bundle is unchanged and still requires TFM 0.1.3.post1.
+
 ## [core-0.1.0.post1-r2](https://github.com/knowlytix/modeva-core/releases/tag/core-0.1.0.post1-r2)
 
 Six new wheels support macOS 15 or later on Apple Silicon with native CPython 3.12 and 3.13. The four PyPI descriptions now list supported systems, dependencies and measured resource budgets. The new metadata matches the exclusion of CPython 3.13.5 already enforced by PyPI for the three native packages on every platform. All 18 Linux and Windows extensions are byte-for-byte identical to the original 0.1.0 release. Existing notebook version pins still select the original releases.

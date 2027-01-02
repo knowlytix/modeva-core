@@ -59,6 +59,12 @@ The [first successful upload](https://docs.pypi.org/trusted-publishers/creating-
 
 Metadata must pass the current index rules. `License-File` requires metadata version 2.4 or later, and the PolyForm license expression is `LicenseRef-PolyForm-Internal-Use-1.0.0`. The `Private :: Do Not Upload` classifier must be absent.
 
+## Release TFM separately
+
+The `tfm-core-0.1.4` release contains eight `modeva-tfm-core` wheels for CPython 3.12 and 3.13 on Linux ARM64, Linux x86-64, Windows x64 and macOS 15 ARM64. It leaves the other three packages unchanged. `modeva-core` 0.1.0.post1 pins TFM 0.1.3.post1, so install TFM 0.1.4 in an environment without `modeva-core`.
+
+Create the manifest and the GitHub release as described above. Add `releases/tfm-core-0.1.4/requirements.txt` with the release URL, digest and platform marker of each wheel. Then run [Publish Core wheels](https://github.com/knowlytix/modeva-core/actions/workflows/publish.yml) with `tfm-core-0.1.4` for `validate`, `testpypi` and `pypi` in that order. The workflow uploads only TFM. Run [Check TFM installation](https://github.com/knowlytix/modeva-core/actions/workflows/tfm-check.yml) with `github`, `testpypi` and `pypi` after the matching step.
+
 ## Publish
 
 For the Apple Silicon release, run [Check Apple Silicon installation](https://github.com/knowlytix/modeva-core/actions/workflows/macos-check.yml) with `github` after creating the release, then with `testpypi` and `pypi` after each upload. Check both Python versions before advancing to the next index.

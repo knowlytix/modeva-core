@@ -46,6 +46,14 @@ for two separate cohorts. Results are stored as DataFrames in `report.tables`.
 - Choose a threshold on separate data. Reusing the evaluation data gives an
   optimistic result.
 
+## Context evidence
+
+From version 0.1.4, `ContextEvidenceExplainer` shows which labelled context records
+raise or lower the score of one query in a binary `TFMClassifier`. See the
+[context evidence guide](context-evidence.md), the
+[example](../examples/tfm/context_evidence.py) and the
+[installation commands](installation.md#tfm-014).
+
 ## Drift monitoring with `DriftMonitor`
 
 ```python
